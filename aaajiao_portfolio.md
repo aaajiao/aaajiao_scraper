@@ -124,9 +124,7 @@ As part of aaajiao’s practice, AIS considers the infrastructure surrounding ar
 
 **Type**: Game
 
-**Description**: didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game adapted from
-
-. You play as didi, a sentient droplet navigating a breathing, organic world. Through a series of abstract, sensory stages, players explore themes of language, physical connection, and the cycle of nature.
+**Description**: didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game adapted from Xindi's fiction Liquid Left. You play as didi, a sentient droplet navigating a breathing, organic world. Through a series of abstract, sensory stages, players explore themes of language, physical connection, and the cycle of nature.
 
 "I am not afraid. Even if I am gone, the wetness will always remain."
 
