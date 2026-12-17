@@ -14,6 +14,7 @@ import pytest
 from bs4 import BeautifulSoup
 
 from scraper import AaajiaoScraper
+from scraper.basic import text_lines_keeping_inline
 
 
 class TestGetAllWorkLinks:
@@ -414,3 +415,182 @@ class TestExtractMetadataBS4:
             if result["type"]:
                 assert "Video" in result["type"] or "Installation" in result["type"]
                 assert "Photo:" not in result["type"]
+
+
+def _extract_from_html(scraper, html: str):
+    """Run extract_metadata_bs4 on an HTML string instead of a live page."""
+    with patch.object(scraper.session, "get") as mock_get:
+        mock_response = MagicMock()
+        mock_response.status_code = 200
+        mock_response.content = html.encode()
+        mock_get.return_value = mock_response
+        return scraper.extract_metadata_bs4("https://eventstructure.com/test-work")
+
+
+class TestTextLinesKeepingInline:
+    """Test suite for text_lines_keeping_inline."""
+
+    @staticmethod
+    def _lines(html: str):
+        return text_lines_keeping_inline(BeautifulSoup(html, "html.parser").div)
+
+    def test_inline_tags_stay_on_their_line(self):
+        """A link and an italic title do not split the sentence around them."""
+        html = '<div>adapted from <a href="#">a novel, <i>Liquid Left</i></a>. You play as didi.</div>'
+        assert self._lines(html) == ["adapted from a novel, Liquid Left. You play as didi."]
+
+    def test_br_and_block_tags_start_a_new_line(self):
+        """Line breaks and block elements still separate lines."""
+        html = "<div>First line<br>Second line<p>Third <b>line</b></p><div>Fourth line</div></div>"
+        assert self._lines(html) == ["First line", "Second line", "Third line", "Fourth line"]
+
+    def test_source_newlines_start_a_new_line(self):
+        """Newlines in the source text separate lines, as get_text(separator) did."""
+        html = "<div>2024\nVideo Installation\nLED, <span>acrylic</span>, wood</div>"
+        assert self._lines(html) == ["2024", "Video Installation", "LED, acrylic, wood"]
+
+    def test_control_labels_keep_their_own_line(self):
+        """Slideshow controls and file-type links are not glued to the text beside them."""
+        html = (
+            '<div><a href="#">Previous</a> <a href="#">Next image</a> <span>(1 of 5)</span> '
+            '<a href="#">Fullscreen</a> A sentence about the work. <a href="#">.vimeo</a></div>'
+        )
+        assert self._lines(html) == [
+            "Previous",
+            "Next image",
+            "(1 of 5)",
+            "Fullscreen",
+            "A sentence about the work.",
+            ".vimeo",
+        ]
+
+    def test_comments_are_left_out(self):
+        """HTML comments are not text."""
+        assert self._lines("<div>Before<!-- hidden --> after</div>") == ["Before after"]
+
+
+class TestDescriptionKeepsInlineText:
+    """Descriptions keep the words inside links and other inline tags.
+
+    Regression: "Liquid Left" was stored as "... game adapted from\\n\\n. You play as
+    didi ...", with the linked words missing. The markup follows the live pages.
+    """
+
+    def test_link_inside_sentence_is_kept(self, scraper_with_mock_cache):
+        """The linked words stay in the sentence, which stays one paragraph."""
+        html = """
+        <html>
+            <div class="project_title">Liquid Left / 剩余液体</div>
+            <div class="project_content">
+                Liquid Left/ 剩余液体<br/>
+                Game/ 游戏<br/>
+                2025<br/>
+                <br/>
+                didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game adapted from<a href="https://example.org/novel" target="_blank"> xindi's fiction Liquid Left</a>. You play as didi, a sentient droplet navigating a breathing, organic world.<br/>
+                <br/>
+                The game is divided into chapters, each introducing unique mechanics that serve as metaphors.<br/>
+                <a href="https://vimeo.com/1">.vimeo</a><br/>
+                <div class="slideshow_nav"><a href="#">Previous</a>
+                <span>/</span>
+                <a href="#">Next image</a>
+                <span>(1 of 10)</span></div>
+                <a href="#" id="fullscreen">Fullscreen</a>
+            </div>
+        </html>
+        """
+
+        result = _extract_from_html(scraper_with_mock_cache, html)
+
+        assert result is not None
+        assert result["description_en"] == (
+            "didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game "
+            "adapted from xindi's fiction Liquid Left. You play as didi, a sentient droplet "
+            "navigating a breathing, organic world.\n\n"
+            "The game is divided into chapters, each introducing unique mechanics that "
+            "serve as metaphors."
+        )
+
+    def test_link_at_start_of_sentence_is_kept(self, scraper_with_mock_cache):
+        """A sentence that opens with a link keeps its first words, in both languages."""
+        html = """
+        <html>
+            <div class="project_title">Test Work</div>
+            <div class="project_content">
+                <a href="http://example.org">Xindanwei</a> is the first and largest multidisciplinary coworking community in the country.<br>
+                “<a href="http://example.org">新单位</a>”是中国最早的协作式工作空间和中国最先锋的草根创意社群之一，我们在中国和世界范围聚合并支持创业者和创新者，共同创造崭新的模式和方法。
+            </div>
+        </html>
+        """
+
+        result = _extract_from_html(scraper_with_mock_cache, html)
+
+        assert result is not None
+        assert result["description_en"].startswith("Xindanwei is the first and largest")
+        assert result["description_cn"].startswith("“新单位”是中国最早的协作式工作空间")
+
+    def test_link_at_end_of_sentence_is_kept(self, scraper_with_mock_cache):
+        """A sentence that ends with a link keeps its last words."""
+        html = """
+        <html>
+            <div class="project_title">Test Work</div>
+            <div class="project_content">
+                An ambient breathing animation decodes the fields one after another using <a href="https://example.org">Pretext</a>.<br>
+                Another paragraph that is long enough to be read as a description of the work.
+            </div>
+        </html>
+        """
+
+        result = _extract_from_html(scraper_with_mock_cache, html)
+
+        assert result is not None
+        assert result["description_en"] == (
+            "An ambient breathing animation decodes the fields one after another using "
+            "Pretext.\n\n"
+            "Another paragraph that is long enough to be read as a description of the work."
+        )
+
+    def test_link_with_a_short_label_is_not_a_description(self, scraper_with_mock_cache):
+        """ "@ https://..." reaches 60 characters only through its link and stays out."""
+        html = """
+        <html>
+            <div class="project_title">Test Work</div>
+            <div class="project_content">
+                @ <a href="https://example.org/artworks/a-long-path-to-the-work?from=a-long-slug">https://example.org/artworks/a-long-path-to-the-work?from=a-long-slug</a><br>
+                A paragraph that is long enough to be read as a description of the work itself.<br>
+                From http://example.org/a-long-path-to-a-source-file-that-is-plain-text.html
+            </div>
+        </html>
+        """
+
+        result = _extract_from_html(scraper_with_mock_cache, html)
+
+        assert result is not None
+        # The plain-text URL line was a description before the inline change and still is.
+        assert result["description_en"] == (
+            "A paragraph that is long enough to be read as a description of the work itself.\n\n"
+            "From http://example.org/a-long-path-to-a-source-file-that-is-plain-text.html"
+        )
+
+    def test_metadata_fields_are_unchanged_by_inline_tags(self, scraper_with_mock_cache):
+        """Year, type and materials are still read from the per-tag lines."""
+        html = """
+        <html>
+            <div class="project_title">Test Work / 测试作品</div>
+            <div class="project_content">
+                2024<br>
+                Video Installation / 视频装置<br>
+                LED, acrylic, wood<br>
+                Some long description that goes on and on, with <i>a title in italics</i>, to explain the artwork.
+            </div>
+        </html>
+        """
+
+        result = _extract_from_html(scraper_with_mock_cache, html)
+
+        assert result is not None
+        assert result["year"] == "2024"
+        assert "LED" in result["materials"]
+        assert result["description_en"] == (
+            "Some long description that goes on and on, with a title in italics, "
+            "to explain the artwork."
+        )
