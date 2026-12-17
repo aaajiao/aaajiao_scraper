@@ -1062,3 +1062,87 @@ class TestCacheHitCleansTitle:
         assert result is not None
         assert result["title"] == "Exist"
         assert result["type"] == "Sculpture"
+
+
+class TestLayer2PageCheck:
+    """extract_work_details_v2 keeps only Layer 2 values that are on the work's page."""
+
+    URL = "https://eventstructure.com/Org-a"
+    HTML = """
+    <html>
+        <div class="project_title">Org.a</div>
+        <div class="project_content">
+            installation / 装置<br>
+            -PVC sheet with UV print / 油透 UV 打印<br>
+            2016<br>
+            aaajiao makes data structure into changing comparative digital forms or banners,
+            to investigate whether people change through consuming and digesting information.
+        </div>
+        <span class="tags">Filed under
+            <a href="https://eventstructure.com/filter/installation">installation</a>,
+            <a href="https://eventstructure.com/filter/2016">2016</a>
+        </span>
+    </html>
+    """
+
+    def _run(self, scraper, schema_data):
+        scraper._extract_with_schema = MagicMock(return_value=schema_data)
+        with patch.object(scraper.session, "get") as mock_get:
+            response = MagicMock()
+            response.status_code = 200
+            response.content = self.HTML.encode()
+            mock_get.return_value = response
+            return scraper.extract_work_details_v2(self.URL)
+
+    def test_values_not_on_the_page_are_dropped(self, scraper_with_mock_cache):
+        result = self._run(scraper_with_mock_cache, {
+            "title": "Org.a",
+            "title_cn": "装置",
+            "materials": "LED, acrylic, wood",
+            "size": "75 x 75 x 140 cm",
+            "duration": "00:04:30",
+            "description_en": (
+                "aaajiao makes data structure into changing comparative digital forms or banners, "
+                "to investigate whether people change through consuming and digesting information."
+            ),
+            "description_cn": "这件作品探讨了数字与物理景观之间的关系，利用多种材料创造出触觉体验，反映当代信息消费。",
+        })
+
+        assert result is not None
+        assert result["title"] == "Org.a"
+        assert result["title_cn"] == ""
+        assert "LED" not in result.get("materials", "")
+        assert result.get("size", "") == ""
+        assert result.get("duration", "") == ""
+        assert result["description_en"].startswith("aaajiao makes data structure")
+        assert result.get("description_cn", "") == ""
+        assert self.URL not in scraper_with_mock_cache._page_texts
+
+    def test_values_on_the_page_are_kept(self, scraper_with_mock_cache):
+        result = self._run(scraper_with_mock_cache, {
+            "title": "Org.a",
+            "title_cn": "",
+            "materials": "PVC sheet, UV print",
+            "size": "",
+            "duration": "",
+            "description_en": "",
+            "description_cn": "",
+        })
+
+        assert result["materials"] == "PVC sheet, UV print"
+
+    def test_without_the_page_text_values_are_kept(self, scraper_with_mock_cache):
+        """A Layer 1 that records no page text (a mock, or an unreadable page) checks nothing."""
+        scraper_with_mock_cache.extract_metadata_bs4 = MagicMock(return_value={
+            "url": self.URL, "title": "Org.a", "title_cn": "", "year": "2016",
+            "type": "Installation", "materials": "", "description_en": "", "description_cn": "",
+            "credits": "", "size": "", "duration": "", "images": [],
+        })
+        scraper_with_mock_cache._extract_with_schema = MagicMock(return_value={
+            "title": "Org.a", "title_cn": "", "materials": "PVC sheet", "size": "1 x 2 m",
+            "duration": "", "description_en": "", "description_cn": "",
+        })
+
+        result = scraper_with_mock_cache.extract_work_details_v2(self.URL)
+
+        assert result["size"] == "1 x 2 m"

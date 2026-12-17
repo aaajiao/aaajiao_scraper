@@ -391,6 +391,9 @@ class ArtworkSchema(BaseModel):
 
     Used with Firecrawl Extract API to ensure consistent, typed output.
     Field descriptions guide the LLM on what to extract and expected formats.
+    Every value must be copied from the page: the model used to fill empty fields with
+    its own summaries, translations and this schema's examples, so the examples below
+    only show formats and extract_work_details_v2 drops values the page does not hold.
     """
 
     title: str = Field(
@@ -402,8 +405,10 @@ class ArtworkSchema(BaseModel):
     title_cn: Optional[str] = Field(
         default=None,
         description=(
-            "Chinese title (中文标题). Usually after '/' in bilingual format "
-            "like 'English Title / 中文标题'. Leave empty if not present."
+            "Chinese title (中文标题) exactly as the page writes it, usually after '/' "
+            "in the title line 'English Title / 中文标题'. Never translate the English "
+            "title. The Chinese half of the type or materials line (装置, 数码打印) is "
+            "not a title. Leave empty if the page gives no Chinese title."
         ),
     )
     year: str = Field(
@@ -425,25 +430,23 @@ class ArtworkSchema(BaseModel):
     size: Optional[str] = Field(
         default=None,
         description=(
-            "Physical dimensions ONLY. Accept formats: 180 x 180 cm, 180×180×50cm, "
-            "180*180, Dimension variable, 尺寸可变. Leave empty if not specified."
+            "Physical dimensions ONLY, copied as the page writes them (formats such as "
+            "'180 x 180 cm' or '尺寸可变'). Leave empty if the page states no size."
         ),
     )
     duration: Optional[str] = Field(
         default=None,
         description=(
-            "Video/sound duration ONLY. For video, film, animation, or sound works. "
-            "Accept formats: 6'30\", 4 minutes, 10 min, 4分30秒, 00:04:30. "
-            "Leave empty for non-video/sound works."
+            "Video/sound duration ONLY, copied as the page writes it (formats such as "
+            "6'30\" or 4分30秒). Leave empty if the page states no duration."
         ),
     )
     materials: Optional[str] = Field(
         default=None,
         description=(
-            "Physical materials and medium ONLY, comma-separated. "
-            "Examples: 'LED screen, acrylic, wood', 'silicone, fiberglass, artificial hair'. "
+            "Physical materials and medium ONLY, copied from the page's materials line. "
             "Do NOT include credits, collaborators, descriptions, or dimensions here. "
-            "Do NOT include 'none', 'N/A', or 'not specified'."
+            "Leave empty if the page lists no materials; never guess them."
         ),
     )
 
@@ -451,15 +454,17 @@ class ArtworkSchema(BaseModel):
     description_en: Optional[str] = Field(
         default=None,
         description=(
-            "English description paragraph(s). These are the essay-like texts "
-            "about the artwork concept and meaning. Not the materials list."
+            "The page's English description paragraph(s), copied word for word. "
+            "Not the materials list. Leave empty if the page has no English text about "
+            "the work; never summarise, paraphrase or translate the Chinese text."
         ),
     )
     description_cn: Optional[str] = Field(
         default=None,
         description=(
-            "Chinese description paragraph(s) (中文描述). Separate from English description. "
-            "These are the essay-like Chinese texts about the artwork."
+            "The page's Chinese description paragraph(s) (中文描述), copied word for word. "
+            "Leave empty if the page has no Chinese text about the work; never "
+            "summarise, paraphrase or translate the English text."
         ),
     )
 
@@ -488,13 +493,21 @@ HOW TO IDENTIFY THE CORRECT ARTWORK:
 2. The correct title has detailed information below it (year, type, materials, description)
 3. Sidebar items only have title + small thumbnail - skip these
 
+COPY, NEVER WRITE:
+- Every value must be text that appears on this page. Copy it; do not reword it.
+- If the page has nothing for a field, leave that field empty. An empty field is correct.
+- Never summarise the work, never translate between English and Chinese, never
+  guess materials, sizes or durations, and never use the examples below as values.
+
 EXTRACTION RULES:
-1. Title format: Usually "English Title / 中文标题" - split into title and title_cn
-2. Size: Physical dimensions only (180 x 180 cm, 180×180×50cm, Dimension variable, 尺寸可变)
-3. Duration: Video/sound duration only (6'30", 4 minutes, 4分30秒, 00:04:30). Leave empty for non-video works
-4. Materials: Physical materials ONLY (LED, acrylic, wood, silicone, screen printing). Do NOT include credits, collaborators, or descriptions here
+1. Title format: Usually "English Title / 中文标题" - split into title and title_cn.
+   title_cn only when the page writes a Chinese title; the Chinese half of the type or
+   materials line (装置, 数码打印) is not a title
+2. Size: Physical dimensions only, as written on the page
+3. Duration: Video/sound duration only, as written on the page
+4. Materials: Physical materials ONLY, as listed on the page. Do NOT include credits, collaborators, or descriptions here
 5. Credits: Photo credits, collaborators, technical support (concept: xxx, sound: xxx, Photo: xxx)
-6. Descriptions: Separate English and Chinese paragraphs. These are the essay-like texts about the artwork
+6. Descriptions: The page's English and Chinese paragraphs, word for word, each in its own field
 7. Year: Creation year or range (2018, 2018-2022). Found in tags or metadata area, NOT exhibition dates
 
 COMMON MISTAKES TO AVOID:
@@ -502,6 +515,7 @@ COMMON MISTAKES TO AVOID:
 - Do NOT put credits/collaborators into the materials field
 - Do NOT extract sidebar navigation titles as the artwork title
 - Do NOT confuse exhibition dates with creation year
+- Do NOT write a description, Chinese title or translation the page does not contain
 
 VERIFICATION: Your extracted title should relate to the URL slug of the page.
 """

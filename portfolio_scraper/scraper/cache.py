@@ -22,6 +22,13 @@ from .constants import CACHE_DIR
 
 logger = logging.getLogger(__name__)
 
+# Part of every record cache file name. Raise it when a change to the extraction
+# changes what a record holds, so records cached by the older code are extracted
+# again instead of being returned as they were (the macOS importer copies this
+# cache into its seed, and a re-import of a work reads it).
+# 2: descriptions keep their linked words, and Layer 2 values must be on the page.
+RECORD_CACHE_VERSION = 2
+
 
 class CacheMixin:
     """Mixin providing caching functionality for scraper operations.
@@ -48,10 +55,11 @@ class CacheMixin:
             Absolute path to the cache file.
             
         Note:
-            Uses MD5 hash of URL to create a unique filename.
+            Uses MD5 hash of URL to create a unique filename, followed by
+            RECORD_CACHE_VERSION. Files of other versions are ignored.
         """
         url_hash = hashlib.md5(url.encode()).hexdigest()
-        return os.path.join(CACHE_DIR, f"{url_hash}.pkl")
+        return os.path.join(CACHE_DIR, f"{url_hash}.v{RECORD_CACHE_VERSION}.pkl")
 
     def _load_cache(self, url: str) -> Optional[Dict]:
         """Load cached data for a URL.

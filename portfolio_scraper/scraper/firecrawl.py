@@ -28,9 +28,16 @@ from .constants import (
     SPA_WAIT_MS, SPA_EXCLUDE_TAGS,
     BASE_URL,
 )
-from .basic import is_artwork, normalize_year, parse_size_duration, is_extraction_complete
+from .basic import (
+    is_artwork, normalize_year, parse_size_duration, is_extraction_complete,
+    title_cn_is_supported, value_is_supported,
+)
 
 logger = logging.getLogger(__name__)
+
+# Fields the extraction layer may only fill with text from the work's own page.
+# Credits are left out: the layer rewrites them as "role: name" lists.
+PAGE_CHECKED_FIELDS = ('materials', 'size', 'duration', 'description_en', 'description_cn')
 
 
 class FirecrawlMixin:
@@ -1297,6 +1304,25 @@ class FirecrawlMixin:
 
         return title, title_cn
 
+    @staticmethod
+    def _layer2_title_cn(
+        schema_data: Dict[str, Any], page_text: Optional[str], *titles: str
+    ) -> str:
+        """Return Layer 2's Chinese title if the page gives it, else an empty string.
+
+        The extraction model translates English titles itself and has taken the
+        Chinese half of a materials or type line ("装置") for a title.
+        ``title_cn_is_supported`` accepts only a Chinese title the page writes as one,
+        next to any of ``titles``. Without the page's text the value is kept as before.
+        """
+        title_cn = schema_data.get('title_cn') or ''
+        if not isinstance(title_cn, str) or not title_cn or page_text is None:
+            return title_cn if isinstance(title_cn, str) else ''
+        if any(title_cn_is_supported(title_cn, page_text, t) for t in titles if t):
+            return title_cn
+        logger.warning(f"⚠️ Skipping Layer 2 title_cn (not given by the page): {title_cn}")
+        return ''
+
     def extract_work_details_v2(self, url: str) -> Optional[Dict[str, Any]]:
         """Optimized two-layer extraction strategy for maximum completeness.
 
@@ -1345,8 +1371,12 @@ class FirecrawlMixin:
 
         # Layer 1: BS4 local parsing (0 credits)
         local_data = None
+        page_text = None
         if hasattr(self, "extract_metadata_bs4"):
             local_data = self.extract_metadata_bs4(url)
+            # The page's own text, recorded by extract_metadata_bs4. Layer 2 values
+            # are checked against it below. None when the page could not be read.
+            page_text = getattr(self, "_page_texts", {}).pop(url, None)
             if local_data:
                 # Skip exhibitions early
                 if not is_artwork(local_data):
@@ -1422,6 +1452,18 @@ class FirecrawlMixin:
                             "null", "none", "n/a", "not specified", "unknown", "",
                         ):
                             continue
+                        # The extraction model writes summaries, translations and
+                        # schema examples when the page has nothing for a field.
+                        if (
+                            field in PAGE_CHECKED_FIELDS
+                            and page_text is not None
+                            and isinstance(val, str)
+                            and not value_is_supported(val, page_text)
+                        ):
+                            logger.warning(
+                                f"⚠️ Skipping Layer 2 {field} (not on the page): {val[:60]}"
+                            )
+                            continue
                         # Validate materials field
                         if field == 'materials':
                             # Skip if materials looks like credits
@@ -1456,16 +1498,19 @@ class FirecrawlMixin:
                         local_data[field] = val
 
                 # Title: Only accept Layer 2 title if validated
+                layer2_title_cn = self._layer2_title_cn(
+                    schema_data, page_text, layer1_title, layer2_title
+                )
                 if layer2_title_valid and layer2_title:
                     local_data['title'] = layer2_title
-                    if schema_data.get('title_cn'):
-                        local_data['title_cn'] = schema_data['title_cn']
+                    if layer2_title_cn:
+                        local_data['title_cn'] = layer2_title_cn
                 elif not layer1_title and layer2_title:
                     # Layer 1 had no title, use Layer 2 even if not validated
                     logger.warning(f"⚠️ Using unvalidated Layer 2 title: '{layer2_title}'")
                     local_data['title'] = layer2_title
-                    if schema_data.get('title_cn'):
-                        local_data['title_cn'] = schema_data['title_cn']
+                    if layer2_title_cn:
+                        local_data['title_cn'] = layer2_title_cn
 
                 # Layer 1 authoritative: year, type (from HTML tags, ~100% accurate)
                 # Only use Layer 2 if Layer 1 is empty
@@ -1488,6 +1533,17 @@ class FirecrawlMixin:
                     # Fallback: Use URL slug as title
                     url_slug = url.rstrip("/").split("/")[-1]
                     schema_data['title'] = url_slug.replace("-", " ").replace("_", " ").title()
+                if page_text is not None:
+                    for field in PAGE_CHECKED_FIELDS:
+                        val = schema_data.get(field)
+                        if isinstance(val, str) and val and not value_is_supported(val, page_text):
+                            logger.warning(
+                                f"⚠️ Dropping Layer 2 {field} (not on the page): {val[:60]}"
+                            )
+                            schema_data[field] = ""
+                    schema_data['title_cn'] = self._layer2_title_cn(
+                        schema_data, page_text, schema_data.get('title', '')
+                    )
                 local_data = schema_data
         elif local_data:
             # Layer 2 failed, use Layer 1 data only
