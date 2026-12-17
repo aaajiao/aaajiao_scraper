@@ -651,6 +651,35 @@ def test_import_url_drops_values_that_are_not_on_the_page(tmp_path, monkeypatch)
     assert proposed["description_cn"] == "本项目首次呈现于湖南路REFORMERart城市公共艺术空间。"
 
 
+def test_keep_fuller_published_descriptions_keeps_repaired_text():
+    """A cached description cut at links does not replace the repaired published one."""
+    from scraper.basic import value_is_supported
+
+    helper = _load_helper_module()
+    modules = {"value_is_supported": value_is_supported}
+    page_text = "Liquid Left\nLiquid Left is a game adapted from a novel, Liquid Left. You play as didi in a flooded house."
+    published = {
+        "description_en": "Liquid Left is a game adapted from a novel, Liquid Left. You play as didi in a flooded house.",
+        "description_cn": "",
+    }
+    record = {"description_en": "Liquid Left is a game adapted from\n\n. You play as didi in a flooded house."}
+
+    helper._keep_fuller_published_descriptions(record, published, page_text, modules)
+    assert record["description_en"] == published["description_en"]
+
+    # A page that now says more is taken up.
+    longer_page = page_text + " A second room opens."
+    longer = {"description_en": published["description_en"] + " A second room opens."}
+    helper._keep_fuller_published_descriptions(longer, published, longer_page, modules)
+    assert longer["description_en"].endswith("A second room opens.")
+
+    # A published text the page no longer holds gives way.
+    changed_page = "Liquid Left\nLiquid Left is a game. You play as didi."
+    shorter = {"description_en": "Liquid Left is a game. You play as didi."}
+    helper._keep_fuller_published_descriptions(shorter, published, changed_page, modules)
+    assert shorter["description_en"] == "Liquid Left is a game. You play as didi."
+
+
 def test_merge_existing_work_with_proposed_keeps_stronger_existing_fields():
     helper = _load_helper_module()
 
