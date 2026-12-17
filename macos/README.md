@@ -93,6 +93,13 @@ AI validation is split into two stages:
 1. OpenAI returns a strict structured record schema for `artwork / exhibition / unknown`.
 2. The local helper re-validates slug/title consistency, type-as-title mistakes, contamination signals, and required-field completeness before a record can reach `ready_for_review`.
 
+Before that, every materials, size, duration, description and Chinese title value is checked
+against the text of the work's own page (`value_is_supported` and `title_cn_is_supported` in
+`scraper/basic.py`). A value the page does not hold, such as a summary or translation written
+by the Firecrawl extraction or the validation model, is replaced by the local parser's value
+or left empty, and an empty value never overwrites the published one. The bundled snapshot
+only gets this check, and other scraper fixes, when the app is rebuilt.
+
 The app exposes `gpt-4.1` and `gpt-5.4-mini` as built-in model presets, with `gpt-4.1`
 remaining the default. A custom model name can still be entered in Settings. Existing local
 preferences saved with the retired `gpt-5.1` preset are migrated to `gpt-5.4-mini` when loaded.

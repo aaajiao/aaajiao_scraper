@@ -14,12 +14,14 @@ for incremental updates.
 import logging
 import os
 import re
+import unicodedata
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
 from bs4.element import CData, NavigableString, Tag
 
+from .cache import RECORD_CACHE_VERSION
 from .constants import (
     BASE_URL, CACHE_DIR, SITEMAP_URL, TIMEOUT,
     MATERIAL_KEYWORDS, CREDITS_PATTERNS, TYPE_KEYWORDS,
@@ -28,12 +30,16 @@ from .constants import (
 
 logger = logging.getLogger(__name__)
 
-# Tags that only format text. A browser keeps their text on the line around them, so
-# "adapted from <a>a novel</a>. You play as ..." is one sentence, not three lines.
-INLINE_TEXT_TAGS = frozenset({
-    "a", "abbr", "acronym", "b", "bdi", "bdo", "big", "cite", "code", "del", "dfn",
-    "em", "font", "i", "ins", "kbd", "mark", "nobr", "q", "s", "samp", "small",
-    "span", "strike", "strong", "sub", "sup", "time", "tt", "u", "var", "wbr",
+# Tags that start a new line: <br>, <hr> and the block-level elements. A browser keeps
+# the text of every other tag on the line around it (links, italics, spans, and unknown
+# tags such as a literal "<org.a>" in the page source), so "adapted from <a>a novel</a>.
+# You play as ..." is one sentence, not three lines.
+LINE_BREAK_TAGS = frozenset({
+    "address", "article", "aside", "blockquote", "br", "center", "dd", "details",
+    "dialog", "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer",
+    "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "li", "main",
+    "menu", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "td",
+    "tfoot", "th", "thead", "tr", "ul",
 })
 
 # Slideshow controls and file-type link labels. They are inline elements too, but they
@@ -47,13 +53,197 @@ CONTROL_LABEL_RE = re.compile(
 
 URL_RE = re.compile(r"https?://\S+")
 
+# Words of a value, for value_is_supported: runs of CJK characters, runs of Latin
+# letters, and numbers.
+_CJK_CHARS = "\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
+_WORD_RE = re.compile(rf"[{_CJK_CHARS}]+|[a-z\u00c0-\u024f]+|\d+")
+_CJK_RE = re.compile(rf"[{_CJK_CHARS}]")
+_CJK_RUN_RE = re.compile(rf"[{_CJK_CHARS}]+")
+
+
+def _compact(text: str) -> str:
+    """Lowercase ``text`` and keep only letters and digits, for comparing wordings.
+
+    NFKC turns full-width forms into plain ones, and the dimension signs × and *
+    become "x", so "30×30cm", "30 x 30 cm" and "30 X 30 cm" compare equal.
+    """
+    text = unicodedata.normalize("NFKC", text or "").lower()
+    text = re.sub(r"[×✕*]", "x", text)
+    return re.sub(r"[\W_]+", "", text)
+
+
+# Numbers written together, as in "75 x 75 x 140 cm", "120 cm x 80 cm", "00:04:30"
+# or "4'30''".
+_NUMBER_GROUP_RE = re.compile(
+    r"\d+(?:\s*(?:cm|mm|m|in|厘米|毫米|米)?\s*[x×✕*:.'\"‘’“”′″/-]\s*\d+)*", re.IGNORECASE
+)
+
+
+def _number_groups(text: str) -> List[List[int]]:
+    """Return the groups of numbers written together in ``text``, leading zeros dropped.
+
+    "00:04:30" gives [4, 30], so it matches "4'30''".
+    """
+    groups = []
+    for group in _NUMBER_GROUP_RE.findall(unicodedata.normalize("NFKC", text)):
+        numbers = [int(n) for n in re.findall(r"\d+", group)]
+        while len(numbers) > 1 and numbers[0] == 0:
+            numbers.pop(0)
+        groups.append(numbers)
+    return groups
+
+
+def _numbers_on_page(value: str, reference: str) -> bool:
+    """Tell whether each group of numbers in ``value`` is written together on the page.
+
+    "75 x 75 x 140 cm" needs 75, 75 and 140 in one group of the page, such as
+    "75×75×140cm", so the same numbers scattered over the page do not count.
+    """
+    page_groups = _number_groups(reference)
+    for numbers in _number_groups(value):
+        width = len(numbers)
+        if not any(
+            group[i:i + width] == numbers
+            for group in page_groups
+            for i in range(len(group) - width + 1)
+        ):
+            return False
+    return True
+
+
+def page_text_for_checks(soup: BeautifulSoup) -> str:
+    """Return the text a work's page shows for the work itself, one line per line.
+
+    That is the page title and the project content. The rest of the page carries
+    other works' titles and, on some pages, another work's text, so a value found
+    only there is not this work's.
+    """
+    lines: List[str] = []
+    title_div = soup.find("div", class_="project_title")
+    if title_div:
+        lines.append(" ".join(title_div.get_text(" ").split()))
+    content_div = soup.find("div", class_="project_content")
+    if content_div:
+        lines.extend(text_lines_keeping_inline(content_div))
+    return "\n".join(lines)
+
+
+def title_cn_is_supported(title_cn: str, page_text: str, title: str) -> bool:
+    """Tell whether ``title_cn`` is the Chinese title the page gives the work.
+
+    The extraction layer has put the Chinese half of a materials or type line in this
+    field ("装置" from "installation / 装置", "丝网印刷" from "Screen printing / 丝网印刷")
+    and has translated English titles itself. The page's own Chinese title is
+    written as a title. It counts when it is:
+
+    - on a short line that holds the English title ("WYSIWYG / 所见即所得");
+    - right next to the English title ("暴食／Gluttony");
+    - a line of its own ("柔软"), or quoted (《屏幕一代》, “低端人口”);
+    - a whole word of Chinese prose ("记忆贩卖机（2009），是艺术家…").
+
+    Args:
+        title_cn: The extracted Chinese title.
+        page_text: The page's text, from ``page_text_for_checks``.
+        title: The work's English title.
+
+    Returns:
+        True if the page writes the Chinese title in one of those ways, or it is empty.
+    """
+    value = unicodedata.normalize("NFKC", title_cn or "").strip()
+    compact_cn = _compact(value)
+    if not compact_cn:
+        return True
+    compact_title = _compact(title)
+    for raw_line in page_text.split("\n"):
+        line = unicodedata.normalize("NFKC", raw_line)
+        compact_line = _compact(line)
+        if (
+            compact_title
+            and compact_title in compact_line
+            and len(compact_line) <= len(compact_title) + 40
+            and value_is_supported(value, line)
+        ):
+            return True
+        if compact_cn not in compact_line:
+            continue
+        if compact_title and (
+            compact_title + compact_cn in compact_line or compact_cn + compact_title in compact_line
+        ):
+            return True
+        if compact_line == compact_cn:
+            return True
+        if re.search(r"[《“「『\"]\s*" + re.escape(value) + r"\s*[》”」』\"]", line):
+            return True
+        if (
+            len(_CJK_RE.findall(compact_line)) > 0.5 * len(compact_line)
+            and value in _CJK_RUN_RE.findall(line)
+        ):
+            return True
+    return False
+
+
+def value_is_supported(value: str, reference: str, strict: bool = False) -> bool:
+    """Tell whether ``value`` was taken from ``reference``, the text of its page.
+
+    The Firecrawl extraction layer fills fields the page leaves empty with text it
+    writes itself: summaries, translations of the other language, Chinese titles,
+    and the examples from its own schema ("LED, acrylic, wood"). None of that is on
+    the page. A value counts as taken from the page when, ignoring case, spacing and
+    punctuation:
+
+    - it occurs in the page as it is; or, unless ``strict``,
+    - it is short (under 60 letters and digits), every word of it is on the page (a
+      run of 3 or more Latin letters, or two consecutive Chinese characters) and its
+      numbers are written together on the page as in the value, so reordered or
+      reformatted lists and sizes still count; or
+    - it is longer and 80% of it lies in passages of 16 characters (8 for mostly
+      Chinese text) found on the page, so small edits still count and a summary or
+      translation does not.
+
+    Args:
+        value: The extracted value.
+        reference: The page's own text.
+        strict: Accept only a value that occurs in the page as it is (for titles).
+
+    Returns:
+        True if the value is on the page, or is empty.
+    """
+    compact_value = _compact(value)
+    if not compact_value:
+        return True
+    compact_ref = _compact(reference)
+    if compact_value in compact_ref:
+        return True
+    if strict:
+        return False
+
+    if len(compact_value) < 60:
+        tokens: List[str] = []
+        for word in _WORD_RE.findall(unicodedata.normalize("NFKC", value).lower()):
+            if _CJK_RE.match(word):
+                tokens.extend(word[i:i + 2] for i in range(max(len(word) - 1, 1)))
+            elif not word.isdigit() and len(word) >= 3:
+                tokens.append(word)
+        has_numbers = bool(_NUMBER_GROUP_RE.search(value))
+        if not tokens and not has_numbers:
+            return False
+        return all(token in compact_ref for token in tokens) and _numbers_on_page(value, reference)
+
+    cjk_share = len(_CJK_RE.findall(compact_value)) / len(compact_value)
+    size = 8 if cjk_share > 0.5 else 16
+    covered = bytearray(len(compact_value))
+    for start in range(len(compact_value) - size + 1):
+        if compact_value[start:start + size] in compact_ref:
+            covered[start:start + size] = b"\x01" * size
+    return sum(covered) >= 0.8 * len(compact_value)
+
 
 def text_lines_keeping_inline(container: Tag) -> List[str]:
     """Return the text of ``container`` as lines, without breaking at inline tags.
 
     ``get_text(separator="\n")`` starts a new line at every tag, so a link or an
-    italic title inside a sentence splits it into fragments. Here only ``<br>`` and
-    tags outside ``INLINE_TEXT_TAGS`` start a new line. Newlines in the source text
+    italic title inside a sentence splits it into fragments. Here only the tags in
+    ``LINE_BREAK_TAGS`` start a new line, as in a browser. Newlines in the source text
     still do, as before.
 
     Args:
@@ -67,7 +257,7 @@ def text_lines_keeping_inline(container: Tag) -> List[str]:
     def walk(node: Tag) -> None:
         for child in node.children:
             if isinstance(child, Tag):
-                joins_line = child.name in INLINE_TEXT_TAGS and not CONTROL_LABEL_RE.match(
+                joins_line = child.name not in LINE_BREAK_TAGS and not CONTROL_LABEL_RE.match(
                     child.get_text().strip()
                 )
                 if joins_line:
@@ -348,7 +538,12 @@ class BasicScraperMixin:
             resp.raise_for_status()
             
             soup = BeautifulSoup(resp.content, "html.parser")
-            
+            # Kept for extract_work_details_v2, which checks the extraction layer's
+            # values against it. Keyed by URL: pages are parsed on several threads.
+            if not hasattr(self, "_page_texts"):
+                self._page_texts = {}
+            self._page_texts[url] = page_text_for_checks(soup)
+
             # --- 1. Title ---
             title_div = soup.find("div", class_="project_title")
             raw_title = title_div.get_text().strip() if title_div else ""
@@ -1184,8 +1379,11 @@ class BasicScraperMixin:
             return works
         
         for filename in os.listdir(CACHE_DIR):
-            # Only load basic cache files (not extract or discovery caches)
-            if filename.endswith(".pkl") and not filename.startswith(("extract_", "discovery_")):
+            # Only load record cache files of the current version (not extract or
+            # discovery caches, nor records an older extractor wrote)
+            if filename.endswith(f".v{RECORD_CACHE_VERSION}.pkl") and not filename.startswith(
+                ("extract_", "discovery_")
+            ):
                 cache_path = os.path.join(CACHE_DIR, filename)
                 try:
                     with open(cache_path, "rb") as f:

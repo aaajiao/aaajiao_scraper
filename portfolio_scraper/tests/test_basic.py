@@ -14,7 +14,12 @@ import pytest
 from bs4 import BeautifulSoup
 
 from scraper import AaajiaoScraper
-from scraper.basic import text_lines_keeping_inline
+from scraper.basic import (
+    page_text_for_checks,
+    text_lines_keeping_inline,
+    title_cn_is_supported,
+    value_is_supported,
+)
 
 
 class TestGetAllWorkLinks:
@@ -464,6 +469,12 @@ class TestTextLinesKeepingInline:
             ".vimeo",
         ]
 
+    def test_unknown_tags_stay_on_their_line(self):
+        """A literal "<org.a>" in the page source is a tag to the parser and to a browser,
+        and a browser keeps the text around it on one line."""
+        html = "<div>he created his new work <org.a> by visualizing news portals.</div>"
+        assert self._lines(html) == ["he created his new work  by visualizing news portals."]
+
     def test_comments_are_left_out(self):
         """HTML comments are not text."""
         assert self._lines("<div>Before<!-- hidden --> after</div>") == ["Before after"]
@@ -594,3 +605,131 @@ class TestDescriptionKeepsInlineText:
             "Some long description that goes on and on, with a title in italics, "
             "to explain the artwork."
         )
+
+
+PAGE = """
+Org.a
+installation / 装置
+-PVC sheet with UV print / 油透 UV 打印
+30 x 30 x 27cm
+video 4'30''
+2016
+aaajiao (Xu Wenkai) is a media artist and a media and internet activist, he created his new work Org.a by visualizing Chinese mainstream news portals wireframe from 1999 to 2016.
+本项目首次呈现于湖南路REFORMERart城市公共艺术空间。
+"""
+
+
+class TestValueIsSupported:
+    """value_is_supported: is an extracted value the page's own text?"""
+
+    def test_copied_text_is_supported(self):
+        assert value_is_supported("PVC sheet with UV print", PAGE)
+        assert value_is_supported("本项目首次呈现于湖南路REFORMERart城市公共艺术空间。", PAGE)
+
+    def test_reformatted_values_are_supported(self):
+        """Spacing, case, order and the dimension sign do not matter."""
+        assert value_is_supported("UV print, PVC sheet", PAGE)
+        assert value_is_supported("30 × 30 × 27 cm", PAGE)
+        assert value_is_supported("00:04:30", PAGE)
+
+    def test_schema_examples_are_not_supported(self):
+        """The extraction schema's own examples, used as values on pages without them."""
+        assert not value_is_supported("LED, acrylic, wood", PAGE)
+        assert not value_is_supported("Dimension variable", PAGE)
+
+    def test_numbers_must_be_written_together(self):
+        """75, 75 and 140 scattered over a page are not a size of 75 x 75 x 140 cm."""
+        page = PAGE + "\n75 visitors, 75 days, 140 works"
+        assert not value_is_supported("75 x 75 x 140 cm", page)
+        assert not value_is_supported("00:03:30", PAGE)
+
+    def test_summary_and_translation_are_not_supported(self):
+        summary = (
+            "Org.a is an installation that explores the intersection of news portals "
+            "and digital landscapes, inviting viewers to reflect on information."
+        )
+        assert not value_is_supported(summary, PAGE)
+        translation = "This project was first shown at the REFORMERart public art space on Hunan Road."
+        assert not value_is_supported(translation, PAGE)
+        assert not value_is_supported("这件作品探讨了数字与物理景观之间的关系，利用多种材料创造出触觉体验。", PAGE)
+
+    def test_copy_with_small_edits_is_supported(self):
+        edited = (
+            "aaajiao (Xu Wenkai) is a media artist and a media and internet activist. "
+            "He created his new work Org.a by visualizing Chinese mainstream news portals' "
+            "wireframes from 1999 to 2016."
+        )
+        assert value_is_supported(edited, PAGE)
+
+    def test_half_invented_text_is_not_supported(self):
+        half = (
+            "aaajiao (Xu Wenkai) is a media artist and a media and internet activist. "
+            "The installation invites the audience to reflect on the materiality of "
+            "screens and on how the digital age reshapes perception."
+        )
+        assert not value_is_supported(half, PAGE)
+
+    def test_strict_needs_the_value_as_written(self):
+        assert value_is_supported("PVC sheet with UV print", PAGE, strict=True)
+        assert not value_is_supported("UV print, PVC sheet", PAGE, strict=True)
+
+
+class TestTitleCnIsSupported:
+    """title_cn_is_supported: does the page give this Chinese title?"""
+
+    def test_title_line(self):
+        page = "WYSIWYG\nWYSIWYG / 所见即所得\ninstallation / 装置"
+        assert title_cn_is_supported("所见即所得", page, "WYSIWYG")
+
+    def test_type_and_materials_halves_are_not_titles(self):
+        assert not title_cn_is_supported("装置", PAGE, "Org.a")
+        assert not title_cn_is_supported("油透 UV 打印", PAGE, "Org.a")
+
+    def test_translation_is_not_a_title(self):
+        assert not title_cn_is_supported("组织.a", PAGE, "Org.a")
+
+    def test_titles_written_as_titles(self):
+        assert title_cn_is_supported("暴食", "Gluttony\n艺术家aaajiao的个人项目“暴食／Gluttony”。", "Gluttony")
+        assert title_cn_is_supported("屏幕一代", "《屏幕一代》系列作品的一次小结。", "The Screen Generation")
+        assert title_cn_is_supported("柔软", "Soft\nPrevious\n柔软", "Soft")
+        assert title_cn_is_supported(
+            "记忆贩卖机", "记忆贩卖机（2009），是艺术家基于可预见的科技进步所提出的一项“发明”。",
+            "memory vending machines",
+        )
+
+    def test_bilingual_title_with_words_between(self):
+        page = "放心 integriert / 一般 qualifiziert / 不放心 nicht integriert"
+        assert title_cn_is_supported("放心 / 一般 / 不放心", page, "放心 integriert / 一般 qualifiziert / 不放心 nicht integriert")
+
+    def test_empty_is_supported(self):
+        assert title_cn_is_supported("", PAGE, "Org.a")
+
+
+class TestPageTextForChecks:
+    """page_text_for_checks keeps the work's title and content, not the rest of the page."""
+
+    def test_reads_title_and_content_only(self):
+        html = """
+        <html>
+            <div class="sidebar">Dimension variable / 尺寸可变 (another work)</div>
+            <div class="project_title">Org.a</div>
+            <div class="project_content">installation / 装置<br>he created <org.a> by visualizing portals.</div>
+            <script>var size = "75 x 75 x 140 cm";</script>
+        </html>
+        """
+        text = page_text_for_checks(BeautifulSoup(html, "html.parser"))
+        assert text.split("\n")[0] == "Org.a"
+        assert "installation / 装置" in text
+        assert "尺寸可变" not in text
+        assert "75 x 75" not in text
+
+    def test_extract_metadata_bs4_records_the_page_text(self, scraper_with_mock_cache):
+        html = """
+        <html>
+            <div class="project_title">Test Work / 测试作品</div>
+            <div class="project_content">2024<br>Video Installation / 视频装置</div>
+        </html>
+        """
+        _extract_from_html(scraper_with_mock_cache, html)
+        text = scraper_with_mock_cache._page_texts["https://eventstructure.com/test-work"]
+        assert text.split("\n") == ["Test Work / 测试作品", "2024", "Video Installation / 视频装置"]

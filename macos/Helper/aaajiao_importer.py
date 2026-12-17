@@ -80,8 +80,14 @@ AI_VALIDATION_PROMPT = (
     "Reject sidebar/navigation pollution, wrong-title pages, cross-work contamination, "
     "and incomplete records that require manual review. "
     "Prefer base_data for deterministic fields such as year, type, and images when those fields are present. "
+    "Copy every field value from main_text or base_data. Never write a summary, translation, Chinese title, "
+    "material, size or duration that is not in them; leave such a field empty instead. "
     "If you are unsure, lower confidence and set should_apply=false with a short rejection_reason."
 )
+# Fields a proposal may only fill with text from the work's own page. The extraction
+# layer has written summaries, translations and guessed materials and sizes where the
+# page had none (title_cn is checked as well, by its own rule).
+PAGE_CHECKED_FIELDS = ("materials", "size", "duration", "description_en", "description_cn")
 
 RECORD_READY_FOR_REVIEW = "ready_for_review"
 RECORD_ACCEPTED = "accepted"
@@ -963,6 +969,8 @@ def _load_snapshot_modules() -> Dict[str, Any]:
         "AaajiaoScraper": scraper_pkg.AaajiaoScraper,
         "is_artwork": basic_mod.is_artwork,
         "normalize_year": basic_mod.normalize_year,
+        "value_is_supported": getattr(basic_mod, "value_is_supported", None),
+        "title_cn_is_supported": getattr(basic_mod, "title_cn_is_supported", None),
     }
 
 
@@ -1867,6 +1875,51 @@ def _merge_existing_work_with_proposed(existing: Dict[str, Any], proposed: Dict[
     return merged
 
 
+def _drop_values_not_on_page(
+    record: Dict[str, Any],
+    page_text: Optional[str],
+    modules: Dict[str, Any],
+    *fallbacks: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Replace values the work's page does not hold, in place.
+
+    A value that is not on the page (an extraction or validation model's own summary,
+    translation, Chinese title or guessed material) is replaced by the first fallback
+    record's value that is on the page, or emptied. An emptied field does not
+    overwrite the baseline when the record is applied. Without the page's text or the
+    scraper's checks (an older seed), the record is left as it is.
+    """
+    value_is_supported = modules.get("value_is_supported")
+    title_cn_is_supported = modules.get("title_cn_is_supported")
+    if page_text is None or value_is_supported is None:
+        return record
+    titles = [
+        title
+        for title in [record.get("title")] + [(fallback or {}).get("title") for fallback in fallbacks]
+        if isinstance(title, str) and title.strip()
+    ]
+
+    def on_page(field: str, value: str) -> bool:
+        if field == "title_cn":
+            if title_cn_is_supported is None:
+                return True
+            return any(title_cn_is_supported(value, page_text, title) for title in titles)
+        return value_is_supported(value, page_text)
+
+    for field in PAGE_CHECKED_FIELDS + ("title_cn",):
+        value = record.get(field)
+        if not isinstance(value, str) or not _is_meaningful_value(value) or on_page(field, value):
+            continue
+        replacement = ""
+        for fallback in fallbacks:
+            candidate = (fallback or {}).get(field)
+            if isinstance(candidate, str) and _is_meaningful_value(candidate) and on_page(field, candidate):
+                replacement = candidate
+                break
+        record[field] = replacement
+    return record
+
+
 def _gate_record(
     *,
     url: str,
@@ -1914,6 +1967,9 @@ def _import_url(url: str, modules: Dict[str, Any]) -> Dict[str, Any]:
         scraper = scraper_cls(use_cache=True)
         _report_stage("reading_page", url)
         base_data = scraper.extract_metadata_bs4(url)
+        # The page's own text, recorded by the scraper's extract_metadata_bs4 (older
+        # seeds record none). Read it now: extract_work_details_v2 consumes it.
+        page_text = (getattr(scraper, "_page_texts", None) or {}).get(url)
         # extract_work_details_v2() independently re-runs extract_metadata_bs4(url) as its
         # own "Layer 1" step on a cache miss, which would issue a second HTTP GET for the
         # exact same url on this same scraper instance. Patch the instance method so that
@@ -1966,6 +2022,9 @@ def _import_url(url: str, modules: Dict[str, Any]) -> Dict[str, Any]:
     ai_result = _call_openai_validation(url, validation_base, content_block)
     validated = ai_result.payload
     merged = _merge_existing_work_with_proposed(content_source, validated.model_dump())
+    # A cached extraction can predate the scraper's own check, and the validation
+    # model can fill fields too, so check the final values against the page.
+    _drop_values_not_on_page(merged, page_text, modules, content_source, base_data)
     merged["url"] = url
     if not isinstance(merged.get("images"), list):
         merged["images"] = []
