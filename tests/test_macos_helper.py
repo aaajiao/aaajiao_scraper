@@ -571,6 +571,86 @@ def test_import_url_prefers_hybrid_extraction_and_preserves_richer_fields(tmp_pa
     assert result["proposed"]["description_en"] == "English description\n\nSecond paragraph"
 
 
+def test_import_url_drops_values_that_are_not_on_the_page(tmp_path, monkeypatch):
+    """A cached extraction or the validation model cannot add text the page does not hold."""
+    from scraper.basic import title_cn_is_supported, value_is_supported
+
+    helper = _load_helper_module()
+    monkeypatch.setenv("AAAJIAO_IMPORTER_WORKSPACE_ROOT", str(tmp_path / "workspace"))
+    monkeypatch.setenv("AAAJIAO_REPO_ROOT", str(Path(__file__).resolve().parents[1]))
+    helper.ensure_workspace()
+    url = "https://eventstructure.com/Org-a"
+    page_text = "\n".join([
+        "Org.a",
+        "installation / 装置",
+        "-PVC sheet with UV print / 油透 UV 打印",
+        "2016",
+        "aaajiao makes data structure into changing comparative digital forms or banners.",
+        "本项目首次呈现于湖南路REFORMERart城市公共艺术空间。",
+    ])
+    base = {
+        "url": url, "title": "Org.a", "title_cn": "", "year": "2016", "type": "Installation",
+        "images": ["https://cdn.example.com/org-a.jpg"], "high_res_images": [], "video_link": "",
+        "materials": "PVC sheet with UV print / 油透 UV 打印", "size": "", "duration": "",
+        "credits": "", "description_en": "aaajiao makes data structure into changing comparative digital forms or banners.",
+        "description_cn": "", "source": "local",
+    }
+
+    class FakeScraper:
+        def __init__(self, use_cache: bool = True):
+            self._page_texts = {}
+
+        def extract_metadata_bs4(self, fetch_url: str):
+            self._page_texts[fetch_url] = page_text
+            return dict(base)
+
+        def extract_work_details_v2(self, fetch_url: str):
+            # A record cached by an older extractor, which wrote its own text.
+            self._page_texts.pop(fetch_url, None)
+            return dict(
+                base,
+                title_cn="装置",
+                size="75 x 75 x 140 cm",
+                description_cn="aaajiao是一位媒体艺术家，他通过可视化中国主流新闻门户网站的线框结构图创作了这件作品。",
+                source="hybrid_layer2",
+            )
+
+    helper._call_openai_validation = lambda url, base_data, content_block: helper.AIValidationCallResult(
+        payload=helper.AIValidationResult(
+            page_type="artwork",
+            title="Org.a",
+            title_cn="组织.a",
+            year="2016",
+            type="Installation",
+            materials="LED, acrylic, wood",
+            description_en="Org.a is an installation that explores news portals and the digital landscape.",
+            description_cn="本项目首次呈现于湖南路REFORMERart城市公共艺术空间。",
+            confidence=0.96,
+            should_apply=True,
+        ),
+        available=True,
+        error_state="",
+    )
+
+    result = helper._import_url(
+        url,
+        {
+            "AaajiaoScraper": FakeScraper,
+            "is_artwork": lambda data: True,
+            "normalize_year": lambda value: value,
+            "value_is_supported": value_is_supported,
+            "title_cn_is_supported": title_cn_is_supported,
+        },
+    )
+
+    proposed = result["proposed"]
+    assert proposed["title_cn"] == ""
+    assert proposed["size"] == ""
+    assert proposed["materials"] == "PVC sheet with UV print / 油透 UV 打印"
+    assert proposed["description_en"] == base["description_en"]
+    assert proposed["description_cn"] == "本项目首次呈现于湖南路REFORMERart城市公共艺术空间。"
+
+
 def test_merge_existing_work_with_proposed_keeps_stronger_existing_fields():
     helper = _load_helper_module()
 
