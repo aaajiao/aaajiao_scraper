@@ -1935,6 +1935,50 @@ def _drop_values_not_on_page(
     return notes
 
 
+def _published_record(url: str) -> Optional[Dict[str, Any]]:
+    """Return the workspace baseline's record for ``url``, or None."""
+    try:
+        works = _load_workspace_works()
+    except (OSError, ValueError):
+        return None
+    for work in works:
+        if isinstance(work, dict) and work.get("url") == url:
+            return work
+    return None
+
+
+def _keep_fuller_published_descriptions(
+    record: Dict[str, Any],
+    published: Optional[Dict[str, Any]],
+    page_text: Optional[str],
+    modules: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Keep a published description that the proposal would only shorten, in place.
+
+    The extraction cache keeps records from before the parser kept linked words
+    (PR 3), and the published data has since been repaired and completed from the
+    pages. When the published description is still on the page and already holds
+    all of the proposed one, the proposal adds nothing and would cut words, so the
+    published text is kept. A page whose text has changed no longer holds the
+    published description, and then the proposal stands.
+    """
+    value_is_supported = modules.get("value_is_supported")
+    if not published or page_text is None or value_is_supported is None:
+        return record
+    for field in ("description_en", "description_cn"):
+        value, kept = record.get(field), published.get(field)
+        if not (isinstance(value, str) and isinstance(kept, str) and value.strip() and kept.strip()):
+            continue
+        if (
+            value != kept
+            and len("".join(kept.split())) > len("".join(value.split()))
+            and value_is_supported(kept, page_text)
+            and value_is_supported(value, kept)
+        ):
+            record[field] = kept
+    return record
+
+
 def _gate_record(
     *,
     url: str,
@@ -2040,6 +2084,7 @@ def _import_url(url: str, modules: Dict[str, Any]) -> Dict[str, Any]:
     # A cached extraction can predate the scraper's own check, and the validation
     # model can fill fields too, so check the final values against the page.
     page_check = _drop_values_not_on_page(merged, page_text, modules, content_source, base_data)
+    _keep_fuller_published_descriptions(merged, _published_record(url), page_text, modules)
     merged["url"] = url
     if not isinstance(merged.get("images"), list):
         merged["images"] = []

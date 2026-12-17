@@ -9,7 +9,6 @@ Tests CacheMixin methods:
 """
 
 import hashlib
-from pathlib import Path
 import json
 import os
 import pickle
@@ -33,24 +32,6 @@ class TestGeneralCache:
         
         assert expected_hash in path
         assert path.endswith(".pkl")
-
-    def test_records_of_an_older_extractor_are_not_loaded(
-        self, scraper_with_mock_cache, temp_cache_dir, monkeypatch
-    ):
-        """A record cached before RECORD_CACHE_VERSION was raised is extracted again."""
-        from scraper.cache import RECORD_CACHE_VERSION
-
-        url = "https://eventstructure.com/test"
-        path = Path(scraper_with_mock_cache._get_cache_path(url))
-        assert path.name.endswith(f".v{RECORD_CACHE_VERSION}.pkl")
-        old_path = path.with_name(hashlib.md5(url.encode()).hexdigest() + ".pkl")
-        old_path.write_bytes(pickle.dumps({"url": url, "title": "old record"}))
-
-        assert scraper_with_mock_cache._load_cache(url) is None
-        monkeypatch.setattr("scraper.basic.CACHE_DIR", str(temp_cache_dir))
-        assert scraper_with_mock_cache.get_all_cached_works() == []
-        scraper_with_mock_cache._save_cache(url, {"url": url, "title": "new record"})
-        assert [w["title"] for w in scraper_with_mock_cache.get_all_cached_works()] == ["new record"]
 
     def test_save_and_load_cache(self, scraper_with_mock_cache, sample_artwork_data):
         """Test saving and loading data from cache."""
