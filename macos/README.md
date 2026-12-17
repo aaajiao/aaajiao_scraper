@@ -97,8 +97,12 @@ Before that, every materials, size, duration, description and Chinese title valu
 against the text of the work's own page (`value_is_supported` and `title_cn_is_supported` in
 `scraper/basic.py`). A value the page does not hold, such as a summary or translation written
 by the Firecrawl extraction or the validation model, is replaced by the local parser's value
-or left empty, and an empty value never overwrites the published one. The bundled snapshot
-only gets this check, and other scraper fixes, when the app is rebuilt.
+or left empty, and an empty value never overwrites the published one. The extraction cache
+is kept: a record cached before the check is checked against its page the first time it is
+read (one page request, no Firecrawl credits) and saved back checked. A published description
+that is still on the page is not replaced by a shorter proposal it already contains, such as a
+cached description cut at links before the parser fix. The bundled snapshot only gets these
+checks, and other scraper fixes, when the app is rebuilt.
 
 The app exposes `gpt-4.1` and `gpt-5.4-mini` as built-in model presets, with `gpt-4.1`
 remaining the default. A custom model name can still be entered in Settings. Existing local
