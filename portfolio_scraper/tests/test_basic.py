@@ -464,6 +464,12 @@ class TestTextLinesKeepingInline:
             ".vimeo",
         ]
 
+    def test_unknown_tags_stay_on_their_line(self):
+        """A literal "<org.a>" in the page source is a tag to the parser and to a browser,
+        and a browser keeps the text around it on one line."""
+        html = "<div>he created his new work <org.a> by visualizing news portals.</div>"
+        assert self._lines(html) == ["he created his new work  by visualizing news portals."]
+
     def test_comments_are_left_out(self):
         """HTML comments are not text."""
         assert self._lines("<div>Before<!-- hidden --> after</div>") == ["Before after"]

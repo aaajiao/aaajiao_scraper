@@ -28,12 +28,16 @@ from .constants import (
 
 logger = logging.getLogger(__name__)
 
-# Tags that only format text. A browser keeps their text on the line around them, so
-# "adapted from <a>a novel</a>. You play as ..." is one sentence, not three lines.
-INLINE_TEXT_TAGS = frozenset({
-    "a", "abbr", "acronym", "b", "bdi", "bdo", "big", "cite", "code", "del", "dfn",
-    "em", "font", "i", "ins", "kbd", "mark", "nobr", "q", "s", "samp", "small",
-    "span", "strike", "strong", "sub", "sup", "time", "tt", "u", "var", "wbr",
+# Tags that start a new line: <br>, <hr> and the block-level elements. A browser keeps
+# the text of every other tag on the line around it (links, italics, spans, and unknown
+# tags such as a literal "<org.a>" in the page source), so "adapted from <a>a novel</a>.
+# You play as ..." is one sentence, not three lines.
+LINE_BREAK_TAGS = frozenset({
+    "address", "article", "aside", "blockquote", "br", "center", "dd", "details",
+    "dialog", "dir", "div", "dl", "dt", "fieldset", "figcaption", "figure", "footer",
+    "form", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hgroup", "hr", "li", "main",
+    "menu", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "td",
+    "tfoot", "th", "thead", "tr", "ul",
 })
 
 # Slideshow controls and file-type link labels. They are inline elements too, but they
@@ -52,8 +56,8 @@ def text_lines_keeping_inline(container: Tag) -> List[str]:
     """Return the text of ``container`` as lines, without breaking at inline tags.
 
     ``get_text(separator="\n")`` starts a new line at every tag, so a link or an
-    italic title inside a sentence splits it into fragments. Here only ``<br>`` and
-    tags outside ``INLINE_TEXT_TAGS`` start a new line. Newlines in the source text
+    italic title inside a sentence splits it into fragments. Here only the tags in
+    ``LINE_BREAK_TAGS`` start a new line, as in a browser. Newlines in the source text
     still do, as before.
 
     Args:
@@ -67,7 +71,7 @@ def text_lines_keeping_inline(container: Tag) -> List[str]:
     def walk(node: Tag) -> None:
         for child in node.children:
             if isinstance(child, Tag):
-                joins_line = child.name in INLINE_TEXT_TAGS and not CONTROL_LABEL_RE.match(
+                joins_line = child.name not in LINE_BREAK_TAGS and not CONTROL_LABEL_RE.match(
                     child.get_text().strip()
                 )
                 if joins_line:
