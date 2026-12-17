@@ -452,12 +452,12 @@ class TestTextLinesKeepingInline:
     def test_control_labels_keep_their_own_line(self):
         """Slideshow controls and file-type links are not glued to the text beside them."""
         html = (
-            '<div><a href="#">Previous</a> <a href="#">Next</a> <span>(1 of 5)</span> '
+            '<div><a href="#">Previous</a> <a href="#">Next image</a> <span>(1 of 5)</span> '
             '<a href="#">Fullscreen</a> A sentence about the work. <a href="#">.vimeo</a></div>'
         )
         assert self._lines(html) == [
             "Previous",
-            "Next",
+            "Next image",
             "(1 of 5)",
             "Fullscreen",
             "A sentence about the work.",
@@ -473,7 +473,7 @@ class TestDescriptionKeepsInlineText:
     """Descriptions keep the words inside links and other inline tags.
 
     Regression: "Liquid Left" was stored as "... game adapted from\\n\\n. You play as
-    didi ...", with the linked words missing.
+    didi ...", with the linked words missing. The markup follows the live pages.
     """
 
     def test_link_inside_sentence_is_kept(self, scraper_with_mock_cache):
@@ -482,12 +482,19 @@ class TestDescriptionKeepsInlineText:
         <html>
             <div class="project_title">Liquid Left / 剩余液体</div>
             <div class="project_content">
-                <div class="slideshow_nav"><a href="#">Previous</a> <a href="#">Next</a>
-                <span>(1 of 10)</span> <a href="#">Fullscreen</a></div><br>
-                didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game adapted from <a href="https://example.org/novel" target="_blank">a novel, <i>Liquid Left</i></a>. You play as didi, a sentient droplet navigating a breathing, organic world.<br>
-                <br>
-                The game is divided into chapters, each introducing unique mechanics that serve as metaphors.<br>
-                <a href="https://vimeo.com/1">.vimeo</a>
+                Liquid Left/ 剩余液体<br/>
+                Game/ 游戏<br/>
+                2025<br/>
+                <br/>
+                didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game adapted from<a href="https://example.org/novel" target="_blank"> xindi's fiction Liquid Left</a>. You play as didi, a sentient droplet navigating a breathing, organic world.<br/>
+                <br/>
+                The game is divided into chapters, each introducing unique mechanics that serve as metaphors.<br/>
+                <a href="https://vimeo.com/1">.vimeo</a><br/>
+                <div class="slideshow_nav"><a href="#">Previous</a>
+                <span>/</span>
+                <a href="#">Next image</a>
+                <span>(1 of 10)</span></div>
+                <a href="#" id="fullscreen">Fullscreen</a>
             </div>
         </html>
         """
@@ -497,7 +504,7 @@ class TestDescriptionKeepsInlineText:
         assert result is not None
         assert result["description_en"] == (
             "didi v2.0 of Liquid Left is a 2.5D atmospheric narrative exploration game "
-            "adapted from a novel, Liquid Left. You play as didi, a sentient droplet "
+            "adapted from xindi's fiction Liquid Left. You play as didi, a sentient droplet "
             "navigating a breathing, organic world.\n\n"
             "The game is divided into chapters, each introducing unique mechanics that "
             "serve as metaphors."

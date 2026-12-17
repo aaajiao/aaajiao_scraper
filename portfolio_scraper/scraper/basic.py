@@ -39,7 +39,8 @@ INLINE_TEXT_TAGS = frozenset({
 # Slideshow controls and file-type link labels. They are inline elements too, but they
 # keep a line of their own so the interference filter still removes them.
 CONTROL_LABEL_RE = re.compile(
-    r"^(?:Previous|Next\W*|Fullscreen|\(?\d+\s+of\s+\d+\)?|\.(?:vimeo|youku|pdf|video))$",
+    r"^(?:Previous|Next(?:\s+image)?\W*|Fullscreen|\(?\d+\s+of\s+\d+\)?"
+    r"|\.(?:vimeo|youku|pdf|video))$",
     re.IGNORECASE,
 )
 
