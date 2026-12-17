@@ -17,6 +17,13 @@ step and section 6's file-eyeballing steps (`.app` not staged, `seed_manifest.js
 - Confirm `macos/Vendor/wheelhouse/` matches `macos/Build/wheelhouse_requirements.txt`.
 - Confirm `python_runtime_manifest.json` pins the intended standalone CPython version,
   release URL and SHA-256. The current runtime is standard-GIL arm64 CPython 3.15.2.
+- Bump the app version in `macos/App/Info.plist`: `CFBundleShortVersionString` (the
+  `vX.Y.Z` tag and release name) and `CFBundleVersion` (the build number, one more than
+  the last release). If `portfolio_scraper/scraper/` changed since the last release, bump
+  the scraper version too, in `pyproject.toml` and `portfolio_scraper/scraper/version.py`
+  together (`test_version.py` checks they agree), and regenerate `aaajiao_portfolio.md`,
+  whose header names it.
+- Tag the commit the release is built from as `vX.Y.Z`.
 
 ## 2. Refresh offline dependencies
 
