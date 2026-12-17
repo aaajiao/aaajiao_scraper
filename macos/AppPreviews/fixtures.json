@@ -95,7 +95,19 @@
         "high_res_images": "https://payload.cargocollective.com/1/0/8955/11731713/20160617-001_5000.jpg\nhttps://payload.cargocollective.com/1/0/8955/11731713/20160617-002_5000.jpg"
       },
       "error_history": [],
-      "retry_count": 0
+      "retry_count": 0,
+      "page_check": [
+        {
+          "field": "duration",
+          "value": "00:04:30",
+          "replacement": ""
+        },
+        {
+          "field": "description_cn",
+          "value": "《视窗碑林》是aaajiao与许聪、沈赳赳合作完成的装置作品，探讨了操作系统的消亡与数字记忆。",
+          "replacement": "作品是与许聪和沈赳赳共同完成。"
+        }
+      ]
     },
     {
       "title": "gumdrop",
@@ -159,7 +171,14 @@
         "high_res_images": "https://payload.cargocollective.com/1/0/8955/14091573/gumdrop_2017-2019_Cellophane--UV-printing--digital-printing--acrylic-wood-installationUV_Dimension-variable_1623.jpg\nhttps://payload.cargocollective.com/1/0/8955/14091573/DSCF9928_5000.jpg"
       },
       "error_history": [],
-      "retry_count": 0
+      "retry_count": 0,
+      "page_check": [
+        {
+          "field": "materials",
+          "value": "LED, acrylic, wood",
+          "replacement": "Cellophane, UV printing, digital printing, acrylic wood"
+        }
+      ]
     },
     {
       "title": "foam wave",

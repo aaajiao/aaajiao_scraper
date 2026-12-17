@@ -335,6 +335,34 @@ func appModelTests() -> [AsyncAppTest] {
             try expect(!model.isShowingRecordEditor, "Close the sheet only after a successful save")
             try expectNil(model.currentApplyPreview, "A correction invalidates the old publish preview")
         }),
+        ("editor keeps identical image lists together", {
+            let links = "https://cdn.example.com/a_2000.jpg\nhttps://cdn.example.com/b_2000.jpg"
+            let helper = ModelTestHelper(detail: modelBatch(["needs_review"], effectiveFields: ["title": "Work 0", "images": links, "high_res_images": links]))
+            let model = makeTestModel(helper)
+            installBatch(helper.detail, in: model)
+            model.beginEditingSelectedRecord()
+            try expect(model.recordEditorImagesLinked, "The scraper's identical lists open as one field")
+            model.setRecordEditorValue("https://cdn.example.com/a_2000.jpg", for: .images)
+            try expectEqual(model.recordEditorValues["high_res_images"], "https://cdn.example.com/a_2000.jpg", "Removing an image removes it from both lists")
+            model.saveRecordEdits()
+            try await waitForModel { !model.isBusy }
+            try expectEqual(
+                helper.updatedFields,
+                [["images": "https://cdn.example.com/a_2000.jpg", "high_res_images": "https://cdn.example.com/a_2000.jpg"]],
+                "Both lists are saved"
+            )
+        }),
+        ("editor keeps different image lists apart", {
+            let helper = ModelTestHelper(detail: modelBatch(["needs_review"], effectiveFields: [
+                "title": "Work 0", "images": "https://cdn.example.com/a_2000.jpg", "high_res_images": "https://cdn.example.com/a_5000.jpg",
+            ]))
+            let model = makeTestModel(helper)
+            installBatch(helper.detail, in: model)
+            model.beginEditingSelectedRecord()
+            try expect(!model.recordEditorImagesLinked, "Different lists stay two fields")
+            model.setRecordEditorValue("", for: .images)
+            try expectEqual(model.recordEditorValues["high_res_images"], "https://cdn.example.com/a_5000.jpg", "The other list is untouched")
+        }),
         ("open editor blocks menu mutations and batch changes without losing the draft", {
             let helper = ModelTestHelper(detail: modelBatch(["needs_review"]))
             let model = makeTestModel(helper)

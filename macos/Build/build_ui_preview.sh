@@ -13,6 +13,8 @@ mkdir -p "${APP_CONTENTS}/MacOS" "${APP_CONTENTS}/Resources" "${MODULE_CACHE}"
 cp "${MACOS_DIR}/AppPreviews/Info.plist" "${APP_CONTENTS}/Info.plist"
 cp "${MACOS_DIR}/AppPreviews/fixtures.json" "${APP_CONTENTS}/Resources/fixtures.json"
 cp "${MACOS_DIR}/jiaozip.icns" "${APP_CONTENTS}/Resources/jiaozip.icns"
+mkdir -p "${APP_CONTENTS}/Resources/Fonts"
+cp "${MACOS_DIR}"/Fonts/*.ttf "${MACOS_DIR}"/Fonts/OFL-*.txt "${APP_CONTENTS}/Resources/Fonts/"
 
 SOURCE_FILES=()
 for source in "${MACOS_DIR}"/App/*.swift; do

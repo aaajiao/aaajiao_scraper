@@ -436,27 +436,27 @@ final class AppModel: ObservableObject {
         if isQuitRequested {
             switch currentBusyAction {
             case .importURL, .syncSite, .retryRecord:
-                return "Stopping import before quitting..."
+                return "Stopping import before quitting…"
             case .syncGitHub:
-                return "Finishing publication before quitting..."
+                return "Finishing publication before quitting…"
             case .none:
-                return "Quitting..."
+                return "Quitting…"
             default:
-                return "Finishing current operation before quitting..."
+                return "Finishing current operation before quitting…"
             }
         }
-        if isCancellingImport { return "Stopping import..." }
+        if isCancellingImport { return "Stopping import…" }
         switch currentBusyAction {
         case .bootstrap:
-            return "Preparing workspace..."
+            return "Preparing workspace…"
         case .importURL:
-            return "Importing URL..."
+            return "Importing URL…"
         case .retryRecord:
-            return "Retrying failed result..."
+            return "Retrying failed result…"
         case .editRecord:
-            return "Saving corrections..."
+            return "Saving corrections…"
         case .checkOpenAIKey:
-            return "Checking OpenAI account access..."
+            return "Checking OpenAI account access…"
         case .syncSite:
             let pagePosition = syncProgress.flatMap { progress in
                 progress.total > 0 ? " \(min(progress.completed + 1, progress.total)) of \(progress.total)" : nil
@@ -471,21 +471,21 @@ final class AppModel: ObservableObject {
                 return "Importing artwork pages… \(syncProgress.completed) of \(syncProgress.total) processed"
             }
         case .reloadResults:
-            return "Reloading results..."
+            return "Reloading results…"
         case .acceptRecord:
-            return "Accepting result..."
+            return "Accepting result…"
         case .deleteRecord:
-            return "Removing result..."
+            return "Removing result…"
         case .discardRun:
-            return "Discarding results..."
+            return "Discarding results…"
         case .resetWorkspace:
-            return "Resetting workspace..."
+            return "Resetting workspace…"
         case .prepareGitHubSync:
-            return "Preparing publication preview..."
+            return "Preparing publication preview…"
         case .syncGitHub:
-            return "Publishing accepted results to GitHub..."
+            return "Publishing accepted results to GitHub…"
         case .refreshBaseline:
-            return "Refreshing workspace baseline..."
+            return "Refreshing workspace baseline…"
         case .none:
             return nil
         }
@@ -661,7 +661,7 @@ final class AppModel: ObservableObject {
         syncProgress = nil
         syncStage = nil
         syncCurrentURL = ""
-        setStatus("Checking the site for new artwork pages...", tone: .info)
+        setStatus("Checking the site for new artwork pages…", tone: .info)
         Task {
             defer {
                 endExclusive()
@@ -712,7 +712,7 @@ final class AppModel: ObservableObject {
 
     func confirmWorkspaceReset() {
         guard beginExclusive(.resetWorkspace) else { return }
-        setStatus("Resetting workspace and refreshing the GitHub baseline...", tone: .info)
+        setStatus("Resetting workspace and refreshing the GitHub baseline…", tone: .info)
         Task {
             defer { endExclusive() }
             let response: BootstrapResponse
@@ -745,7 +745,7 @@ final class AppModel: ObservableObject {
             return
         }
         guard beginExclusive(.refreshBaseline) else { return }
-        setStatus("Refreshing the GitHub baseline...", tone: .info)
+        setStatus("Refreshing the GitHub baseline…", tone: .info)
         Task {
             defer { endExclusive() }
             let response: BootstrapResponse
@@ -788,7 +788,7 @@ final class AppModel: ObservableObject {
         }
         guard beginExclusive(.importURL) else { return }
         let importKey = savedOpenAIKey
-        setStatus("Importing URL...", tone: .info)
+        setStatus("Importing URL…", tone: .info)
         Task {
             defer { endExclusive() }
             do {
@@ -811,7 +811,7 @@ final class AppModel: ObservableObject {
     func cancelCurrentImport() {
         guard canCancelCurrentImport, helper.cancelCurrentCommand() else { return }
         isCancellingImport = true
-        setStatus("Stopping import...", tone: .info)
+        setStatus("Stopping import…", tone: .info)
         // Keep the exclusive gate until the awaiting operation confirms that
         // its process has stopped. A cancellation request is not completion.
     }
@@ -825,6 +825,20 @@ final class AppModel: ObservableObject {
         recordEditorError = ""
         currentApplyPreview = nil
         isShowingRecordEditor = true
+    }
+
+    /// True when the record opened in the editor holds the same list in
+    /// `images` and `high_res_images`, as the scraper writes them. The editor
+    /// then shows one image field and keeps both lists equal.
+    var recordEditorImagesLinked: Bool {
+        recordEditorOriginalValues[RecordField.images.rawValue] == recordEditorOriginalValues[RecordField.highResImages.rawValue]
+    }
+
+    func setRecordEditorValue(_ value: String, for field: RecordField) {
+        recordEditorValues[field.rawValue] = value
+        if field == .images && recordEditorImagesLinked {
+            recordEditorValues[RecordField.highResImages.rawValue] = value
+        }
     }
 
     func cancelRecordEditing() {
@@ -977,7 +991,7 @@ final class AppModel: ObservableObject {
         // reads. The absence of a new batch must never erase this diagnosis.
         recordAccessFailure(error, usedKey: usedKey)
         if case HelperClientError.cancelled = error {
-            setStatus("Import cancelled. Loading any saved results...", tone: .info)
+            setStatus("Import cancelled. Loading any saved results…", tone: .info)
         } else {
             setStatus(display(error), tone: .error)
         }
@@ -1074,7 +1088,7 @@ final class AppModel: ObservableObject {
         let requestID = UUID()
         keyValidationRequestID = requestID
         validatedKeySnapshot = nil
-        keyValidationMessage = "Checking account access without generating content..."
+        keyValidationMessage = "Checking account access without generating content…"
         keyValidationTone = .info
         settingsStatusMessage = ""
         Task {
@@ -1221,7 +1235,7 @@ final class AppModel: ObservableObject {
         // Git branch/upstream configuration may have changed outside the app.
         // Recheck on every explicit attempt, including after a failed preview.
         currentApplyPreview = nil
-        setStatus("Preparing publication preview...", tone: .info)
+        setStatus("Preparing publication preview…", tone: .info)
         Task {
             defer { endExclusive() }
             do {
@@ -1253,7 +1267,7 @@ final class AppModel: ObservableObject {
     func confirmApply() {
         guard let batchID = currentBatchID else { return }
         guard beginExclusive(.syncGitHub) else { return }
-        setStatus("Publishing accepted results to GitHub...", tone: .info)
+        setStatus("Publishing accepted results to GitHub…", tone: .info)
         Task {
             defer { endExclusive() }
             let result: ApplyResponse
@@ -1384,7 +1398,7 @@ final class AppModel: ObservableObject {
             terminateApplication()
             return
         }
-        setStatus(busyStatusMessage ?? "Waiting to quit...", tone: .info)
+        setStatus(busyStatusMessage ?? "Waiting to quit…", tone: .info)
         guard canCancelCurrentImport else { return }
         cancelCurrentImport()
         // A quit event can arrive in the gap between scheduling a helper call

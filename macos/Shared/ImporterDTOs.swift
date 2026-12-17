@@ -34,6 +34,8 @@ struct ProposedRecord: Codable, Identifiable, Hashable {
     let error_history: [RecordError]?
     let retry_count: Int?
     let error_code: String?
+    /// Values the page check removed: not on the work's own page.
+    let page_check: [PageCheckNote]?
 
     init(
         id: Int, batch_id: Int, url: String, slug: String, status: String, page_type: String,
@@ -42,7 +44,8 @@ struct ProposedRecord: Codable, Identifiable, Hashable {
         description_en: String, description_cn: String, video_link: String, images: [String],
         high_res_images: [String], error_message: String?, baseline_fields: [String: String]? = nil,
         effective_fields: [String: String]? = nil, baseline_available: Bool? = nil,
-        error_history: [RecordError]? = nil, retry_count: Int? = nil, error_code: String? = nil
+        error_history: [RecordError]? = nil, retry_count: Int? = nil, error_code: String? = nil,
+        page_check: [PageCheckNote]? = nil
     ) {
         self.id = id
         self.batch_id = batch_id
@@ -72,12 +75,22 @@ struct ProposedRecord: Codable, Identifiable, Hashable {
         self.error_history = error_history
         self.retry_count = retry_count
         self.error_code = error_code
+        self.page_check = page_check
     }
 
     var displayTitle: String {
         let effectiveTitle = effective_fields?["title"] ?? title
         return effectiveTitle.isEmpty ? slug : effectiveTitle
     }
+}
+
+/// A value the helper took out because the work's page does not hold it (an
+/// extraction or validation model's own summary, translation or guess).
+/// `replacement` is the page's own text that took its place, or empty.
+struct PageCheckNote: Codable, Hashable {
+    let field: String
+    let value: String
+    let replacement: String
 }
 
 struct BatchSummary: Codable, Identifiable, Hashable {

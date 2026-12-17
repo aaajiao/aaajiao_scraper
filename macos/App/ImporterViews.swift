@@ -287,6 +287,12 @@ private struct DetailColumnView: View {
                 ReviewEmptyView()
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The review column takes the website's paper and blue; the sidebar,
+        // toolbar and sheets stay native. The paper runs under the action bar
+        // at the bottom, not into the toolbar.
+        .background(SiteStyle.paper, ignoresSafeAreaEdges: .bottom)
+        .tint(SiteStyle.accent)
     }
 }
 
@@ -307,11 +313,13 @@ private struct ReviewEmptyView: View {
     var body: some View {
         VStack(spacing: 20) {
             Image(systemName: symbol)
-                .font(.system(size: 36, weight: .light)).foregroundStyle(.secondary)
+                .font(.system(size: 32, weight: .light)).foregroundStyle(SiteStyle.tertiary)
                 .accessibilityHidden(true)
             VStack(spacing: 10) {
-                Text(title).font(.title2.weight(.semibold))
-                Text(description).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(title).font(SiteStyle.mono(19, medium: true)).foregroundStyle(SiteStyle.primary)
+                    .multilineTextAlignment(.center)
+                Text(description).font(SiteStyle.text(14)).foregroundStyle(SiteStyle.secondary)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !model.isBusy {
@@ -330,6 +338,7 @@ private struct ReviewEmptyView: View {
                     if !hasNoUpdates, let publication = model.lastPublication {
                         if let url = publication.commitURL {
                             Link(destination: url) { Label("View on GitHub", systemImage: "arrow.up.right.square") }
+                                .font(SiteStyle.mono(12))
                         }
                     }
                     if publicationNeedsAttention {
@@ -363,10 +372,10 @@ private struct ReviewEmptyView: View {
 
     private func workflowStep(_ number: String, title: String, detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(number).font(.callout.monospacedDigit()).foregroundStyle(.tertiary)
+            Text(number).font(SiteStyle.mono(13)).foregroundStyle(SiteStyle.tertiary)
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.callout.weight(.medium))
-                Text(detail).font(.callout).foregroundStyle(.secondary)
+                Text(title).font(SiteStyle.mono(13, medium: true)).foregroundStyle(SiteStyle.primary)
+                Text(detail).font(SiteStyle.text(13)).foregroundStyle(SiteStyle.secondary)
             }
         }.accessibilityElement(children: .combine)
     }
@@ -392,85 +401,50 @@ private struct ReviewEmptyView: View {
     }
 }
 
+private enum ReviewPane: Hashable {
+    case details, changes, site
+}
+
 private struct RecordDetailView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.openWindow) private var openWindow
     let record: ProposedRecord
-    @State private var showChanges = false
+    @State private var pane = ReviewPane.details
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(spacing: 8) {
-                        Label(recordStatusLabel(record.status), systemImage: recordStatusSymbol(record.status))
-                            .foregroundStyle(recordStatusTint(record.status))
-                        Text("·").foregroundStyle(.tertiary)
-                        Text(record.is_update ? "Artwork update" : "New artwork").foregroundStyle(.secondary)
-                        Spacer()
-                        if record.confidence > 0 {
-                            Text("Confidence \(record.confidence, format: .percent.precision(.fractionLength(0)))")
-                                .foregroundStyle(.secondary)
-                                .help("AI confidence is a review hint; verify the artwork details before accepting.")
-                        }
-                    }
-                    .font(.caption)
-                    Text(record.displayTitle).font(.largeTitle.weight(.semibold)).textSelection(.enabled)
-                    if !record.title_cn.isEmpty && record.title_cn != record.displayTitle {
-                        Text(record.title_cn).font(.title3).foregroundStyle(.secondary).textSelection(.enabled)
-                    }
-                    if let url = webURL(record.url) {
-                        Link(destination: url) { Label(record.url, systemImage: "arrow.up.right.square").lineLimit(1) }
-                            .font(.callout)
-                    }
-                }
+                header
 
                 if let message = record.error_message, !message.isEmpty {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Label(record.error_code == "openai_authentication_failed" ? "OpenAI API key rejected" : (record.status == "failed" ? "Import failed" : "Review note"), systemImage: "exclamationmark.bubble")
-                            .font(.headline)
-                        Text(message).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                        HStack {
-                            if record.error_code == "openai_authentication_failed" || record.error_code == "openai_permission_denied" {
-                                Button("Open Settings") { presentSettingsWindow(openWindow) }
-                            }
-                            if record.status == "failed" || record.error_code == "openai_authentication_failed" || record.error_code == "openai_permission_denied" {
-                                Button("Retry Import") { model.retrySelectedRecord() }
-                                    .disabled(!model.canRetrySelectedRecord)
-                            }
-                        }
+                    errorNote(message)
+                }
+
+                if let notes = record.page_check, !notes.isEmpty {
+                    Label {
+                        Text(pageCheckSummary(notes))
+                            .font(SiteStyle.text(13)).foregroundStyle(SiteStyle.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "text.badge.minus").foregroundStyle(SiteStyle.tertiary)
                     }
-                    .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
                 }
 
-                Picker("Review view", selection: $showChanges) {
-                    Text("Details").tag(false)
-                    Text("Changes").tag(true)
+                Picker("Review view", selection: $pane) {
+                    Text("Details").tag(ReviewPane.details)
+                    Text("Changes").tag(ReviewPane.changes)
+                    Text("On the Site").tag(ReviewPane.site)
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 260)
+                .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 360)
+                .help("Details: every field. Changes: what this result changes. On the Site: the work as aaajiao.md will show it.")
 
-                if showChanges {
+                switch pane {
+                case .details:
+                    RecordDetailsPane(record: record)
+                case .changes:
                     RecordChangesView(record: record)
-                } else {
-                    if !record.images.isEmpty || !record.high_res_images.isEmpty {
-                        ArtworkImagesView(record: record)
-                    }
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text("Artwork details").font(.headline)
-                        ForEach(RecordField.allCases.filter { ["year", "type", "materials", "size", "duration", "credits"].contains($0.rawValue) }) { field in
-                            if !record.value(for: field).isEmpty {
-                                LabeledContent(field.label) {
-                                    Text(record.value(for: field)).multilineTextAlignment(.trailing).textSelection(.enabled)
-                                }
-                            }
-                        }
-                        if let video = webURL(record.video_link) {
-                            LabeledContent("Video") { Link("Open video", destination: video) }
-                        }
-                    }
-                    if !record.description_en.isEmpty { DescriptionBlock(title: "Description · English", text: record.description_en) }
-                    if !record.description_cn.isEmpty { DescriptionBlock(title: "Description · 中文", text: record.description_cn) }
+                case .site:
+                    SitePreviewView(record: record)
                 }
 
                 if let history = record.error_history, !history.isEmpty {
@@ -478,91 +452,246 @@ private struct RecordDetailView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(Array(history.enumerated()), id: \.offset) { _, entry in
                                 VStack(alignment: .leading, spacing: 4) {
-                                    Text(entry.at).font(.caption).foregroundStyle(.secondary)
-                                    Text(entry.message).font(.callout).textSelection(.enabled)
+                                    Text(entry.at).font(SiteStyle.mono(11)).foregroundStyle(SiteStyle.tertiary)
+                                    Text(entry.message).font(SiteStyle.text(13)).foregroundStyle(SiteStyle.primary)
+                                        .textSelection(.enabled)
                                 }
                             }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 10)
                     }
-                    .font(.callout)
+                    .font(SiteStyle.mono(12))
+                    .foregroundStyle(SiteStyle.secondary)
                 }
             }
             .frame(maxWidth: 880, alignment: .leading)
             .padding(28)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        .onAppear { showChanges = record.is_update && record.status != "failed" }
+        .onAppear { pane = record.is_update && record.status != "failed" ? .changes : .details }
         .navigationTitle("Importer")
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                Label(recordStatusLabel(record.status), systemImage: recordStatusSymbol(record.status))
+                    .foregroundStyle(recordStatusTint(record.status))
+                Text("·").foregroundStyle(SiteStyle.tertiary)
+                Text(record.is_update ? "Artwork update" : "New artwork").foregroundStyle(SiteStyle.tertiary)
+                Spacer()
+                if record.confidence > 0 {
+                    Text("Confidence \(record.confidence, format: .percent.precision(.fractionLength(0)))")
+                        .foregroundStyle(SiteStyle.tertiary)
+                        .help("AI confidence is a review hint; verify the artwork details before accepting.")
+                }
+            }
+            .font(SiteStyle.mono(12))
+            Text(record.displayTitle)
+                .font(SiteStyle.mono(24, medium: true)).tracking(-0.2)
+                .foregroundStyle(SiteStyle.primary)
+                .textSelection(.enabled)
+            if !record.title_cn.isEmpty && record.title_cn != record.displayTitle {
+                Text(record.title_cn).font(SiteStyle.text(17)).foregroundStyle(SiteStyle.secondary).textSelection(.enabled)
+            }
+            if let url = webURL(record.url) {
+                Link(destination: url) {
+                    Text(record.url).lineLimit(1).truncationMode(.middle)
+                }
+                .font(SiteStyle.mono(12))
+                .help("Open the artwork's page on eventstructure.com")
+            }
+        }
+    }
+
+    private func errorNote(_ message: String) -> some View {
+        let isAccessError = record.error_code == "openai_authentication_failed" || record.error_code == "openai_permission_denied"
+        return VStack(alignment: .leading, spacing: 10) {
+            Label(record.error_code == "openai_authentication_failed" ? "OpenAI API key rejected" : (record.status == "failed" ? "Import failed" : "Review note"), systemImage: "exclamationmark.bubble")
+                .font(SiteStyle.mono(13, medium: true)).foregroundStyle(SiteStyle.primary)
+            Text(message).font(SiteStyle.text(14)).foregroundStyle(SiteStyle.primary)
+                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            if isAccessError || record.status == "failed" {
+                HStack {
+                    if isAccessError {
+                        Button("Open Settings") { presentSettingsWindow(openWindow) }
+                    }
+                    Button("Retry Import") { model.retrySelectedRecord() }
+                        .disabled(!model.canRetrySelectedRecord)
+                }
+            }
+        }
+        .padding(.vertical, 14).padding(.leading, 16).padding(.trailing, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(SiteStyle.code)
+        .overlay(alignment: .leading) {
+            Rectangle().fill(recordStatusTint(record.status)).frame(width: 2)
+        }
+    }
+}
+
+/// Every field of the result, labels in the site's monospaced style and values
+/// left-aligned so long materials and credits read as text.
+private struct RecordDetailsPane: View {
+    let record: ProposedRecord
+
+    private let detailFields: [RecordField] = [.year, .type, .materials, .size, .duration, .credits]
+
+    private var shownFields: [RecordField] {
+        detailFields.filter { !record.value(for: $0).isEmpty || record.pageCheckNote(for: $0) != nil }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            if !record.reviewImageLinks.isEmpty {
+                ArtworkImagesView(record: record)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                SiteHeading(title: "Artwork details")
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 18, verticalSpacing: 12) {
+                    ForEach(shownFields) { field in
+                        GridRow {
+                            Text(field.label)
+                                .font(SiteStyle.mono(12)).foregroundStyle(SiteStyle.tertiary)
+                                .gridColumnAlignment(.leading)
+                            FieldValue(record: record, field: field)
+                        }
+                    }
+                    if let video = webURL(record.value(for: .videoLink)) {
+                        GridRow {
+                            Text("Video").font(SiteStyle.mono(12)).foregroundStyle(SiteStyle.tertiary)
+                            Link(record.value(for: .videoLink), destination: video).font(SiteStyle.text(14))
+                        }
+                    }
+                }
+            }
+            DescriptionBlock(title: "Description · English", record: record, field: .descriptionEN)
+            DescriptionBlock(title: "Description · 中文", record: record, field: .descriptionCN)
+            if let note = record.pageCheckNote(for: .titleCN) {
+                VStack(alignment: .leading, spacing: 8) {
+                    SiteHeading(title: RecordField.titleCN.label)
+                    PageCheckNoteView(note: note)
+                }
+            }
+        }
+    }
+}
+
+private struct FieldValue: View {
+    let record: ProposedRecord
+    let field: RecordField
+
+    var body: some View {
+        let value = record.value(for: field)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(value.isEmpty ? "Not set" : value)
+                .font(SiteStyle.text(14))
+                .foregroundStyle(value.isEmpty ? SiteStyle.tertiary : SiteStyle.primary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let note = record.pageCheckNote(for: field) {
+                PageCheckNoteView(note: note)
+            }
+        }
     }
 }
 
 private struct DescriptionBlock: View {
     let title: String
-    let text: String
+    let record: ProposedRecord
+    let field: RecordField
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.headline)
-            Text(text).lineSpacing(4).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+        let text = record.value(for: field)
+        let note = record.pageCheckNote(for: field)
+        if !text.isEmpty || note != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                SiteHeading(title: title)
+                if !text.isEmpty {
+                    Text(text)
+                        .font(SiteStyle.text(14.5)).lineSpacing(5)
+                        .foregroundStyle(SiteStyle.primary)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 620, alignment: .leading)
+                }
+                if let note {
+                    PageCheckNoteView(note: note)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// What the page check took out of a field: shown struck through under it, so
+/// the reviewer sees the extraction's own text and that it will not be published.
+private struct PageCheckNoteView: View {
+    let note: PageCheckNote
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(note.summary).font(SiteStyle.mono(11)).foregroundStyle(SiteStyle.tertiary)
+            Text(note.value)
+                .font(SiteStyle.text(13))
+                .strikethrough()
+                .foregroundStyle(SiteStyle.tertiary)
+                .lineLimit(8)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.leading, 10)
+        .overlay(alignment: .leading) {
+            Rectangle().fill(SiteStyle.rule).frame(width: 1)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(note.fieldLabel): \(note.summary) \(note.value)")
     }
 }
 
 private struct ArtworkImagesView: View {
     let record: ProposedRecord
-    private var links: [String] {
-        var seen = Set<String>()
-        return (record.images.isEmpty ? record.high_res_images : record.images).filter { seen.insert($0).inserted }
-    }
+    private var links: [String] { record.reviewImageLinks }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Images").font(.headline)
-                Text("\(links.count)").foregroundStyle(.secondary).font(.callout)
-            }
+            SiteHeading(title: "Images", detail: "\(links.count)")
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 12) {
                     ForEach(Array(links.enumerated()), id: \.offset) { index, link in
                         if let url = webURL(link) {
                             Link(destination: url) {
                                 VStack(alignment: .leading, spacing: 6) {
-                                    AsyncImage(url: url) { phase in
-                                        switch phase {
-                                        case .success(let image):
-                                            image.resizable().scaledToFit()
-                                        case .failure:
-                                            VStack(spacing: 6) {
-                                                Image(systemName: "photo").font(.title2)
-                                                Text("Open original").font(.caption)
-                                            }.foregroundStyle(.secondary)
-                                        case .empty: ProgressView().controlSize(.small)
-                                        @unknown default: Image(systemName: "photo")
-                                        }
-                                    }
-                                    .frame(width: 164, height: 124)
-                                    .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
-                                    .clipShape(RoundedRectangle(cornerRadius: 8))
-                                    Text("Image \(index + 1)").font(.caption).foregroundStyle(.secondary)
+                                    DownsampledImage(url: url, maxPixelSize: 400)
+                                        .frame(width: 164, height: 124)
+                                        .background(SiteStyle.code)
+                                        .overlay(Rectangle().stroke(SiteStyle.rule, lineWidth: 1))
+                                    Text("\(index + 1)").font(SiteStyle.mono(11)).foregroundStyle(SiteStyle.tertiary)
                                 }
                             }
                             .buttonStyle(.plain)
+                            .help("Open image \(index + 1) at full size")
                             .accessibilityLabel("Open artwork image \(index + 1)")
                         }
                     }
                 }.padding(.bottom, 4)
             }
-            DisclosureGroup("Image URLs and full-resolution originals") {
+            DisclosureGroup(record.hasSeparateHighResImages ? "Image URLs and full-resolution originals" : "Image URLs") {
                 VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array((record.images + record.high_res_images).enumerated()), id: \.offset) { index, link in
+                    ForEach(Array(record.allImageLinks.enumerated()), id: \.offset) { index, link in
                         if let url = webURL(link) {
-                            Link("\(index + 1). \(link)", destination: url).font(.caption)
+                            Link("\(index + 1). \(link)", destination: url)
                         } else {
-                            Text("\(index + 1). \(link)").font(.caption).textSelection(.enabled)
+                            Text("\(index + 1). \(link)").textSelection(.enabled)
                         }
                     }
-                }.padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
-            }.font(.caption)
+                }
+                .font(SiteStyle.mono(11))
+                .padding(.top, 8).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .font(SiteStyle.mono(12))
+            .foregroundStyle(SiteStyle.secondary)
         }
     }
 }
@@ -576,49 +705,188 @@ private struct RecordChangesView: View {
         VStack(alignment: .leading, spacing: 18) {
             if record.is_update && record.baseline_available != true {
                 Label("Original baseline unavailable", systemImage: "exclamationmark.triangle")
-                    .font(.headline).foregroundStyle(.orange)
+                    .font(SiteStyle.mono(14, medium: true)).foregroundStyle(.orange)
                 Text("This result was imported before baseline snapshots were saved. Re-import it to compare against the current artwork data.")
-                    .foregroundStyle(.secondary)
+                    .font(SiteStyle.text(14)).foregroundStyle(SiteStyle.secondary)
             } else if changedFields.isEmpty {
                 Label("No field changes", systemImage: "checkmark.circle")
-                    .font(.headline).foregroundStyle(.secondary)
-                Text("The reviewed fields match the saved baseline.").foregroundStyle(.secondary)
+                    .font(SiteStyle.mono(14, medium: true)).foregroundStyle(SiteStyle.secondary)
+                Text("The reviewed fields match the published data.").font(SiteStyle.text(14)).foregroundStyle(SiteStyle.secondary)
             } else {
-                Text(record.is_update ? "\(changedFields.count) changed fields" : "New artwork · \(changedFields.count) populated fields")
-                    .font(.headline)
-                Text("Compare the saved baseline with the values this result will publish. You can correct fields before accepting.")
-                    .foregroundStyle(.secondary).font(.callout)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(record.is_update ? "\(changedFields.count) changed fields" : "New artwork · \(changedFields.count) populated fields")
+                        .font(SiteStyle.mono(15, medium: true)).foregroundStyle(SiteStyle.primary)
+                    Text(record.is_update
+                         ? "Removed words are struck through, added words are marked in blue. You can correct fields before accepting."
+                         : "The values this result will publish. You can correct fields before accepting.")
+                        .font(SiteStyle.text(13)).foregroundStyle(SiteStyle.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                SiteRule()
                 ForEach(changedFields) { field in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(field.label).font(.headline)
-                        if record.is_update {
-                            ComparisonValue(title: "BASELINE", value: record.baselineValue(for: field) ?? "", isProposed: false)
-                        }
-                        ComparisonValue(title: "PROPOSED", value: record.value(for: field), isProposed: true)
-                    }
-                    .padding(.vertical, 8)
-                    Divider()
+                    FieldComparison(record: record, field: field)
+                    SiteRule()
                 }
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
+/// One changed field: the published value with removed words struck through,
+/// the proposed value with added words marked, and any page-check note.
+private struct FieldComparison: View {
+    let record: ProposedRecord
+    let field: RecordField
+
+    var body: some View {
+        let old = record.baselineValue(for: field) ?? ""
+        let new = record.value(for: field)
+        let changes = record.is_update
+            ? textChanges(from: old, to: new, granularity: field.diffGranularity)
+            : [TextChange(kind: .same, text: new)]
+        VStack(alignment: .leading, spacing: 8) {
+            Text(field.label).font(SiteStyle.mono(12)).foregroundStyle(SiteStyle.tertiary)
+            if record.is_update {
+                ComparisonValue(title: "Published", changes: changes, side: .published, isEmpty: old.isEmpty)
+            }
+            ComparisonValue(title: "Proposed", changes: changes, side: .proposed, isEmpty: new.isEmpty)
+            if let note = record.pageCheckNote(for: field) {
+                PageCheckNoteView(note: note)
+            }
+        }
+        .padding(.vertical, 6)
+    }
+}
+
+private enum ComparisonSide {
+    case published, proposed
+}
+
 private struct ComparisonValue: View {
     let title: String
-    let value: String
-    let isProposed: Bool
+    let changes: [TextChange]
+    let side: ComparisonSide
+    let isEmpty: Bool
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text(title).font(.caption2.weight(.medium)).foregroundStyle(.secondary).frame(width: 72, alignment: .leading).padding(.top, 2)
-            Text(value.isEmpty ? (isProposed ? "Empty / removed" : "Not set") : value)
-                .foregroundStyle(value.isEmpty ? Color.secondary : Color.primary)
-                .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title).font(SiteStyle.mono(11)).textCase(.uppercase).tracking(0.6)
+                .foregroundStyle(SiteStyle.tertiary)
+                .frame(width: 84, alignment: .leading)
+            Group {
+                if isEmpty {
+                    Text(side == .proposed ? "Empty / removed" : "Not set").foregroundStyle(SiteStyle.tertiary)
+                } else {
+                    Text(marked)
+                }
+            }
+            .font(SiteStyle.text(14))
+            .lineSpacing(3)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
-        .background(isProposed ? Color.accentColor.opacity(0.07) : Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+        .background(side == .proposed ? SiteStyle.paperRaised : SiteStyle.code)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The value on this side, with this side's changes marked.
+    private var marked: AttributedString {
+        var result = AttributedString()
+        for change in changes {
+            var part = AttributedString(change.text)
+            switch (change.kind, side) {
+            case (.same, _):
+                let color: Color = SiteStyle.primary
+                part.foregroundColor = color
+            case (.removed, .published):
+                let color: Color = SiteStyle.secondary
+                let background: Color = SiteStyle.rule
+                let strike: Text.LineStyle = .single
+                part.foregroundColor = color
+                part.backgroundColor = background
+                part.strikethroughStyle = strike
+            case (.added, .proposed):
+                let color: Color = SiteStyle.accent
+                let background: Color = SiteStyle.accent.opacity(0.12)
+                part.foregroundColor = color
+                part.backgroundColor = background
+            default:
+                continue
+            }
+            result += part
+        }
+        return result
+    }
+}
+
+/// The work as aaajiao.md will show it once published: the site's title rule,
+/// labels, text column and images, from the same values the publication uses.
+private struct SitePreviewView: View {
+    let record: ProposedRecord
+
+    var body: some View {
+        let layout = record.siteLayout
+        VStack(alignment: .leading, spacing: 0) {
+            Text("How this work will read on aaajiao.md once published")
+                .font(SiteStyle.mono(11)).foregroundStyle(SiteStyle.tertiary)
+                .padding(.bottom, 20)
+            Text(layout.title)
+                .font(SiteStyle.mono(17.5, medium: true)).tracking(-0.2)
+                .foregroundStyle(SiteStyle.primary)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 6)
+            SiteRule().padding(.bottom, 12)
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(layout.paragraphs) { paragraph in
+                    Text(siteParagraphText(paragraph))
+                        .lineSpacing(5)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: 560, alignment: .leading)
+                }
+            }
+            if !layout.images.isEmpty {
+                Text("图片").font(SiteStyle.mono(13.5)).tracking(0.5).foregroundStyle(SiteStyle.tertiary)
+                    .padding(.top, 24).padding(.bottom, 8)
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(Array(layout.images.enumerated()), id: \.offset) { index, link in
+                        if let url = webURL(link) {
+                            DownsampledImage(url: url, maxPixelSize: 1800)
+                                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                                .overlay(RoundedRectangle(cornerRadius: 2).stroke(SiteStyle.rule, lineWidth: 1))
+                                .accessibilityLabel("\(layout.title) \(index + 1)/\(layout.images.count)")
+                        }
+                    }
+                }
+            }
+            SiteRule().padding(.top, 32)
+        }
+    }
+
+    /// "Label: value", the label in the site's small monospaced grey, the value
+    /// in its text face; links in the site's blue.
+    private func siteParagraphText(_ paragraph: SiteParagraph) -> AttributedString {
+        var label = AttributedString("\(paragraph.label): ")
+        let labelFont: Font = SiteStyle.mono(12.5)
+        let labelColor: Color = SiteStyle.tertiary
+        label.font = labelFont
+        label.foregroundColor = labelColor
+
+        var value = AttributedString(paragraph.value)
+        let valueFont: Font = SiteStyle.text(14.5)
+        value.font = valueFont
+        if paragraph.isLink, let url = webURL(paragraph.value) {
+            let linkColor: Color = SiteStyle.accent
+            value.foregroundColor = linkColor
+            value.link = url
+        } else {
+            let valueColor: Color = SiteStyle.secondary
+            value.foregroundColor = valueColor
+        }
+        return label + value
     }
 }
 
@@ -677,6 +945,7 @@ private struct SelectionActionBar: View {
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 14).background(.bar)
+        .tint(SiteStyle.accent)
     }
 }
 
@@ -812,9 +1081,9 @@ private struct RecordEditorSheet: View {
             Divider()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    ForEach(RecordField.allCases) { field in
+                    ForEach(editorFields) { field in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(field.label).font(.headline)
+                            Text(editorLabel(for: field)).font(.headline)
                             if field.isMultiline {
                                 TextEditor(text: binding(for: field))
                                     .font(.body).frame(minHeight: field.rawValue.hasPrefix("description") ? 110 : 64)
@@ -826,7 +1095,7 @@ private struct RecordEditorSheet: View {
                                     .accessibilityLabel(field.label)
                             }
                             if ["images", "high_res_images"].contains(field.rawValue) {
-                                Text("One image URL per line. Remove a line to remove that image.").font(.caption).foregroundStyle(.secondary)
+                                Text(imageFieldHint(for: field)).font(.caption).foregroundStyle(.secondary)
                             }
                         }
                     }
@@ -848,8 +1117,25 @@ private struct RecordEditorSheet: View {
         .frame(width: 640, height: 680)
         .interactiveDismissDisabled()
     }
+    /// Most records hold the same list in Images and High-resolution images;
+    /// the editor then shows one field and keeps both lists equal.
+    private var editorFields: [RecordField] {
+        model.recordEditorImagesLinked ? RecordField.allCases.filter { $0 != .highResImages } : RecordField.allCases
+    }
+
+    private func editorLabel(for field: RecordField) -> String {
+        field == .images && !model.recordEditorImagesLinked ? "Images (shown on the website)" : field.label
+    }
+
+    private func imageFieldHint(for field: RecordField) -> String {
+        if model.recordEditorImagesLinked {
+            return "One image URL per line. Remove a line to remove that image. The full-resolution list is kept the same."
+        }
+        return "One image URL per line. Remove a line to remove that image."
+    }
+
     private func binding(for field: RecordField) -> Binding<String> {
-        Binding(get: { model.recordEditorValues[field.rawValue] ?? "" }, set: { model.recordEditorValues[field.rawValue] = $0 })
+        Binding(get: { model.recordEditorValues[field.rawValue] ?? "" }, set: { model.setRecordEditorValue($0, for: field) })
     }
 }
 
@@ -1068,7 +1354,8 @@ private func recordStatusSymbol(_ status: String) -> String {
 private func recordStatusTint(_ status: String) -> Color {
     switch status {
     case "accepted": return .green
-    case "failed", "needs_review": return .orange
+    case "failed": return .red
+    case "needs_review": return .orange
     default: return .secondary
     }
 }

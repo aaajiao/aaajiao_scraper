@@ -57,6 +57,9 @@ Expected result:
 - Settings distinguishes saved/unverified/verified credentials and offers Check API Key;
   editing the draft clears stale check results, and errors never display key fragments
 - Restricted model-list access and network failures are not labelled as invalid keys
+- Review text checks pass: word-level comparison (Latin words, single Chinese characters,
+  whole lines for image lists), the website layout of a work, image links listed once, and
+  page-check notes
 
 ```bash
 ./macos/Build/build_local_app.sh
@@ -66,6 +69,8 @@ Expected result:
 
 - `macos/Seed/seed_manifest.json` is regenerated
 - `dist/aaajiao Importer.app` is rebuilt and ad-hoc signed
+- `Contents/Resources/Fonts` holds the four DM Mono and IBM Plex Sans files and their
+  licenses; the review column shows them (titles and labels monospaced)
 - `smoke_test_app.sh` passes automatically
 - Smoke uses a relocated copy of the bundle, a temporary workspace, and a local Git
   remote. It confirms Python 3.15.2, exact dependency versions, and helper startup even

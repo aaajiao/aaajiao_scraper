@@ -4,6 +4,7 @@ runAppTests(
     openAIModelSettingsTests()
         + appUtilitiesTests()
         + importerDTOTests()
+        + reviewTextTests()
         + helperClientErrorTests()
         + helperProcessTests()
 )
