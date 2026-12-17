@@ -650,6 +650,56 @@ def test_import_url_drops_values_that_are_not_on_the_page(tmp_path, monkeypatch)
     assert proposed["description_en"] == base["description_en"]
     assert proposed["description_cn"] == "本项目首次呈现于湖南路REFORMERart城市公共艺术空间。"
 
+    # The review lists what the check took out, and what replaced it.
+    notes = {note["field"]: note for note in result["page_check"]}
+    assert set(notes) == {"title_cn", "size", "materials", "description_en"}
+    assert notes["size"] == {"field": "size", "value": "75 x 75 x 140 cm", "replacement": ""}
+    assert notes["materials"] == {
+        "field": "materials",
+        "value": "LED, acrylic, wood",
+        "replacement": "PVC sheet with UV print / 油透 UV 打印",
+    }
+    assert notes["title_cn"]["value"] == "组织.a"
+    assert notes["description_en"]["replacement"] == base["description_en"]
+
+
+def test_batch_detail_returns_page_check_notes(tmp_path, monkeypatch):
+    helper = _load_helper_module()
+    monkeypatch.setenv("AAAJIAO_IMPORTER_WORKSPACE_ROOT", str(tmp_path / "workspace"))
+    monkeypatch.setenv("AAAJIAO_REPO_ROOT", str(Path(__file__).resolve().parents[1]))
+
+    batch_id = helper._create_batch("manual")
+    note = {"field": "duration", "value": "00:04:30", "replacement": ""}
+    helper._insert_record(
+        batch_id=batch_id,
+        url="https://eventstructure.com/checked-work",
+        status=helper.RECORD_READY_FOR_REVIEW,
+        page_type="artwork",
+        confidence=0.91,
+        is_update=False,
+        proposed={"title": "Checked Work", "url": "https://eventstructure.com/checked-work"},
+        error=None,
+        page_check=[note],
+    )
+    helper._insert_record(
+        batch_id=batch_id,
+        url="https://eventstructure.com/older-work",
+        status=helper.RECORD_READY_FOR_REVIEW,
+        page_type="artwork",
+        confidence=0.91,
+        is_update=False,
+        proposed={"title": "Older Work", "url": "https://eventstructure.com/older-work"},
+        error=None,
+    )
+
+    records = {record["url"]: record for record in helper.get_batch_detail(batch_id)["records"]}
+
+    assert records["https://eventstructure.com/checked-work"]["page_check"] == [note]
+    # Records saved before the check existed, or without notes, carry an empty list.
+    assert records["https://eventstructure.com/older-work"]["page_check"] == []
+    # Notes describe the review; they never become part of the published record.
+    assert "page_check" not in records["https://eventstructure.com/checked-work"]["effective_fields"]
+
 
 def test_keep_fuller_published_descriptions_keeps_repaired_text():
     """A cached description cut at links does not replace the repaired published one."""

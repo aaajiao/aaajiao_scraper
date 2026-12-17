@@ -16,6 +16,7 @@ from .cache import CacheMixin
 from .report import ReportMixin
 from .constants import CACHE_DIR, PROMPT_TEMPLATES, QUICK_SCHEMA, FULL_SCHEMA
 from .paths import PORTFOLIO_MARKDOWN_PATH, WORKS_JSON_PATH
+from .version import __version__
 
 
 def _clean_cross_contamination(works: List[Dict[str, Any]]) -> int:

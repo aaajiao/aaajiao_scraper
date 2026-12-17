@@ -17,6 +17,13 @@ step and section 6's file-eyeballing steps (`.app` not staged, `seed_manifest.js
 - Confirm `macos/Vendor/wheelhouse/` matches `macos/Build/wheelhouse_requirements.txt`.
 - Confirm `python_runtime_manifest.json` pins the intended standalone CPython version,
   release URL and SHA-256. The current runtime is standard-GIL arm64 CPython 3.15.2.
+- Bump the app version in `macos/App/Info.plist`: `CFBundleShortVersionString` (the
+  `vX.Y.Z` tag and release name) and `CFBundleVersion` (the build number, one more than
+  the last release). If `portfolio_scraper/scraper/` changed since the last release, bump
+  the scraper version too, in `pyproject.toml` and `portfolio_scraper/scraper/version.py`
+  together (`test_version.py` checks they agree), and regenerate `aaajiao_portfolio.md`,
+  whose header names it.
+- Tag the commit the release is built from as `vX.Y.Z`.
 
 ## 2. Refresh offline dependencies
 
@@ -57,6 +64,9 @@ Expected result:
 - Settings distinguishes saved/unverified/verified credentials and offers Check API Key;
   editing the draft clears stale check results, and errors never display key fragments
 - Restricted model-list access and network failures are not labelled as invalid keys
+- Review text checks pass: word-level comparison (Latin words, single Chinese characters,
+  whole lines for image lists), the website layout of a work, image links listed once, and
+  page-check notes
 
 ```bash
 ./macos/Build/build_local_app.sh
@@ -66,6 +76,8 @@ Expected result:
 
 - `macos/Seed/seed_manifest.json` is regenerated
 - `dist/aaajiao Importer.app` is rebuilt and ad-hoc signed
+- `Contents/Resources/Fonts` holds the four DM Mono and IBM Plex Sans files and their
+  licenses; the review column shows them (titles and labels monospaced)
 - `smoke_test_app.sh` passes automatically
 - Smoke uses a relocated copy of the bundle, a temporary workspace, and a local Git
   remote. It confirms Python 3.15.2, exact dependency versions, and helper startup even

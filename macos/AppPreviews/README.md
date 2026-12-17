@@ -6,7 +6,7 @@ Build the production SwiftUI views with an isolated, in-memory helper and prefer
 ./macos/Build/build_ui_preview.sh
 ```
 
-The build creates `macos/.build/ui-preview/Importer Preview.app` and verifies its ad-hoc signature. It does not launch the app. The preview uses bundle identifier `com.aaajiao.importer.preview`, a 1180 × 780 main window, and a separate settings window.
+The build creates `macos/.build/ui-preview/Importer Preview.app`, with the fonts from `macos/Fonts/`, and verifies its ad-hoc signature. It does not launch the app. The preview uses bundle identifier `com.aaajiao.importer.preview`, a 1180 × 780 main window, and a separate settings window.
 
 The app compiles the production `AppModel`, DTOs, and views. Only the entrypoint, helper implementation, and preference storage differ. It does not bundle or start Python, access Keychain, read the real importer workspace, run Git, or call OpenAI. Public artwork images use the same URL loading as the production views. The sample key is a placeholder held in memory.
 
@@ -14,6 +14,8 @@ Sample records come from a static snapshot of selected entries in the shared por
 
 - Batch 202: an update to Windows Gravestone with before/after field differences and bilingual text, new gumdrop artwork, a failed foam wave import with error history, and an accepted 404 record.
 - Batch 101: Avatar and Cloud.data, for batch switching and additional review states.
+
+Windows Gravestone and gumdrop also carry illustrative page-check notes (a duration, a Chinese description and materials that were not on the page), so the struck-through notes under their fields can be checked.
 
 All toolbar, search, filter, editor, accept, retry, and confirmation controls use the production views and model. The preview helper changes records in memory. Confirming a publish removes accepted sample records and returns normal success, retaining any unresolved records so partial publication can also be checked. The helper does not misuse the local-cleanup warning field to label preview mode. The **Preview** menu states: **Preview · Changes stay in memory; nothing is uploaded.** No repository or remote is contacted.
 

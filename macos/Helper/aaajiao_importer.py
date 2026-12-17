@@ -88,6 +88,8 @@ AI_VALIDATION_PROMPT = (
 # layer has written summaries, translations and guessed materials and sizes where the
 # page had none (title_cn is checked as well, by its own rule).
 PAGE_CHECKED_FIELDS = ("materials", "size", "duration", "description_en", "description_cn")
+# Longest dropped value kept in a page-check note (descriptions can be long).
+PAGE_CHECK_NOTE_LIMIT = 4000
 
 RECORD_READY_FOR_REVIEW = "ready_for_review"
 RECORD_ACCEPTED = "accepted"
@@ -847,6 +849,7 @@ def init_db() -> None:
     _ensure_column(conn, "records", "retry_count", "INTEGER NOT NULL DEFAULT 0")
     _ensure_column(conn, "records", "edited_fields_json", "TEXT NOT NULL DEFAULT '{}'")
     _ensure_column(conn, "records", "error_code", "TEXT NOT NULL DEFAULT ''")
+    _ensure_column(conn, "records", "page_check_json", "TEXT NOT NULL DEFAULT '[]'")
     conn.commit()
     conn.close()
 
@@ -1385,6 +1388,7 @@ def _insert_record(
     conn: Optional[sqlite3.Connection] = None,
     baseline_record_json: Optional[str] = None,
     error_code: str = "",
+    page_check: Optional[List[Dict[str, str]]] = None,
 ) -> None:
     now = now_iso()
     error = _safe_error_message(error) if error else None
@@ -1406,6 +1410,7 @@ def _insert_record(
         baseline_record_json,
         json.dumps([{"at": now, "message": error}] if error else [], ensure_ascii=False),
         error_code,
+        json.dumps(page_check or [], ensure_ascii=False),
     )
     statement = """
         INSERT INTO records(
@@ -1422,9 +1427,10 @@ def _insert_record(
             updated_at,
             baseline_record_json,
             error_history_json,
-            error_code
+            error_code,
+            page_check_json
         )
-        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
     # Accept an already-open connection so callers looping over many URLs (e.g. an
     # incremental sync batch) can reuse one connection instead of paying for a fresh
@@ -1880,19 +1886,23 @@ def _drop_values_not_on_page(
     page_text: Optional[str],
     modules: Dict[str, Any],
     *fallbacks: Optional[Dict[str, Any]],
-) -> Dict[str, Any]:
-    """Replace values the work's page does not hold, in place.
+) -> List[Dict[str, str]]:
+    """Replace values the work's page does not hold, in place, and list them.
 
     A value that is not on the page (an extraction or validation model's own summary,
     translation, Chinese title or guessed material) is replaced by the first fallback
     record's value that is on the page, or emptied. An emptied field does not
     overwrite the baseline when the record is applied. Without the page's text or the
     scraper's checks (an older seed), the record is left as it is.
+
+    Returns one note per changed field (field, the value that was dropped, and what
+    replaced it), so the review shows what the check took out.
     """
+    notes: List[Dict[str, str]] = []
     value_is_supported = modules.get("value_is_supported")
     title_cn_is_supported = modules.get("title_cn_is_supported")
     if page_text is None or value_is_supported is None:
-        return record
+        return notes
     titles = [
         title
         for title in [record.get("title")] + [(fallback or {}).get("title") for fallback in fallbacks]
@@ -1917,7 +1927,12 @@ def _drop_values_not_on_page(
                 replacement = candidate
                 break
         record[field] = replacement
-    return record
+        notes.append({
+            "field": field,
+            "value": value[:PAGE_CHECK_NOTE_LIMIT],
+            "replacement": replacement[:PAGE_CHECK_NOTE_LIMIT],
+        })
+    return notes
 
 
 def _published_record(url: str) -> Optional[Dict[str, Any]]:
@@ -2068,7 +2083,7 @@ def _import_url(url: str, modules: Dict[str, Any]) -> Dict[str, Any]:
     merged = _merge_existing_work_with_proposed(content_source, validated.model_dump())
     # A cached extraction can predate the scraper's own check, and the validation
     # model can fill fields too, so check the final values against the page.
-    _drop_values_not_on_page(merged, page_text, modules, content_source, base_data)
+    page_check = _drop_values_not_on_page(merged, page_text, modules, content_source, base_data)
     _keep_fuller_published_descriptions(merged, _published_record(url), page_text, modules)
     merged["url"] = url
     if not isinstance(merged.get("images"), list):
@@ -2096,6 +2111,7 @@ def _import_url(url: str, modules: Dict[str, Any]) -> Dict[str, Any]:
         "rejection_reason": rejection_reason,
         "ai_available": ai_result.available,
         "ai_error_state": ai_result.error_state,
+        "page_check": page_check,
     }
 
 
@@ -2183,7 +2199,28 @@ def _record_to_dto(row: sqlite3.Row) -> Dict[str, Any]:
         "effective_fields": fields,
         "error_history": _safe_error_history(json.loads(row["error_history_json"] or "[]")),
         "retry_count": row["retry_count"],
+        "page_check": _page_check_notes(row),
     }
+
+
+def _page_check_notes(row: sqlite3.Row) -> List[Dict[str, str]]:
+    """What the page check took out of this record, as the review shows it."""
+    raw = row["page_check_json"] if "page_check_json" in row.keys() else None
+    try:
+        notes = json.loads(raw or "[]")
+    except ValueError:
+        return []
+    if not isinstance(notes, list):
+        return []
+    return [
+        {
+            "field": str(note.get("field", "")),
+            "value": str(note.get("value", "")),
+            "replacement": str(note.get("replacement", "")),
+        }
+        for note in notes
+        if isinstance(note, dict) and note.get("field")
+    ]
 
 
 def _batch_detail(conn: sqlite3.Connection, batch_id: int) -> Dict[str, Any]:
@@ -2483,6 +2520,7 @@ def start_incremental_sync() -> Dict[str, Any]:
                         error_code=fatal_error.code if fatal_error else "",
                         conn=conn,
                         baseline_record_json=json.dumps(baseline_by_url.get(url), ensure_ascii=False),
+                        page_check=result.get("page_check"),
                     )
                 except Exception as exc:
                     _insert_record(
@@ -2550,6 +2588,7 @@ def submit_manual_url(url: str) -> Dict[str, Any]:
                     error_code=fatal_error.code if fatal_error else "",
                     conn=conn,
                     baseline_record_json=baseline_json,
+                    page_check=result.get("page_check"),
                 )
             except Exception as exc:
                 _insert_record(
@@ -2744,11 +2783,12 @@ def retry_record(record_id: int) -> Dict[str, Any]:
             conn.execute(
                 "UPDATE records SET status = ?, page_type = ?, confidence = ?, is_update = ?, "
                 "proposed_record_json = ?, baseline_record_json = ?, error_message = ?, error_code = ?, error_history_json = ?, "
-                "retry_count = retry_count + 1, updated_at = ? WHERE id = ?",
+                "page_check_json = ?, retry_count = retry_count + 1, updated_at = ? WHERE id = ?",
                 (
                     status, result["page_type"], result["confidence"], int(baseline is not None),
                     json.dumps(result["proposed"], ensure_ascii=False), json.dumps(baseline, ensure_ascii=False),
-                    error, fatal_error.code if fatal_error else "", json.dumps(history, ensure_ascii=False), now_iso(), record_id,
+                    error, fatal_error.code if fatal_error else "", json.dumps(history, ensure_ascii=False),
+                    json.dumps(result.get("page_check") or [], ensure_ascii=False), now_iso(), record_id,
                 ),
             )
             _touch_batch(

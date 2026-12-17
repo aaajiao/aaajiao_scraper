@@ -182,13 +182,35 @@ as distinct phases, with the current URL and completed/total progress. Stopping 
 completed work available for review. An import entry without a saved key opens an
 explanation with a Settings action; it never silently ignores the click.
 
-Artwork updates open in a Changes view that compares the saved baseline with the effective
-values to be published. Old records without a baseline snapshot are labelled as unknown.
-The Details view includes lazy image previews, source links, bilingual descriptions, and
-import error history. Edit Fields saves corrections to the review database only and returns
-an accepted result to `needs_review`. Explicit corrections can shorten or clear text and
-remove images; they are preserved exactly when the result is subsequently accepted and
-published. The source URL remains the record's fixed identity.
+The review column (everything right of the sidebar) uses the website's type and colours:
+DM Mono for titles, labels and headings, IBM Plex Sans for running text, the paper tone
+`#F5F3EE` (`#0E0E0E` in dark mode) and one blue, `#0046FF`. The fonts are bundled from
+`macos/Fonts/` (SIL Open Font License) and registered with `ATSApplicationFontsPath`; see
+`macos/Fonts/README.md`. The toolbar, sidebar, sheets and alerts stay native macOS.
+
+Each result has three views. **Details** lists every field, labels on the left and values
+left-aligned. **Changes** compares the saved baseline with the effective values to be
+published: removed words are struck through on the published side, added words are marked
+in blue on the proposed side. Latin text is compared word by word, Chinese character by
+character, image lists line by line; a rewrite of more than 1.5 million token pairs is
+shown as replaced whole. Old records without a baseline snapshot are labelled as unknown.
+**On the Site** shows the work as aaajiao.md lays it out (the site's `workToMarkdown`
+order and labels: Year, Type, Materials, Size, Duration, Credits, Video, URL, 中文描述,
+Description, then 图片), from the same values the publication uses.
+
+When the page check removes a value (it is not on the work's page), the helper records it
+in `page_check_json` and the review shows it struck through under its field, with whether
+the page's own text replaced it. The notes describe the review only; they are never
+published. Records imported before this note existed show none.
+
+Image thumbnails are decoded at no more than 400 pixels (1,800 in On the Site) instead of
+at the originals' 2,000 to 5,000; the files are still downloaded whole. The Details view
+also has source links, bilingual descriptions, and import error history. Edit Fields saves
+corrections to the review database only and returns an accepted result to `needs_review`.
+When a record holds the same list in `images` and `high_res_images`, as the scraper writes
+them, the editor shows one Images field and saves the edit to both. Explicit corrections
+can shorten or clear text and remove images; they are preserved exactly when the result is
+subsequently accepted and published. The source URL remains the record's fixed identity.
 
 Publication has a dedicated review sheet showing artwork titles, accepted/new/updated counts, repository,
 branch, and target files. Failed and unreviewed results remain in the queue after a partial
