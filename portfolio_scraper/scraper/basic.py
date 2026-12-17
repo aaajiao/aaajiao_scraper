@@ -45,6 +45,9 @@ CONTROL_LABEL_RE = re.compile(
 )
 
 
+URL_RE = re.compile(r"https?://\S+")
+
+
 def text_lines_keeping_inline(container: Tag) -> List[str]:
     """Return the text of ``container`` as lines, without breaking at inline tags.
 
@@ -893,10 +896,15 @@ class BasicScraperMixin:
                 # C. Descriptions (Longer lines)
                 # Lower threshold to 60 chars to catch shorter descriptions
                 # Also filter out non-description content
+                per_tag_lines = set(lines)
                 for line in desc_lines:
                     line_len = len(line)
                     # Skip short lines
                     if line_len < 60:
+                        continue
+                    # A line that exists only because a link was joined to its label
+                    # ("@ https://...") is no sentence: the URL does not count there.
+                    if line not in per_tag_lines and len(URL_RE.sub("", line).strip()) < 60:
                         continue
                     # Skip lines that look like metadata (type, materials, credits)
                     if is_credits_line(line):

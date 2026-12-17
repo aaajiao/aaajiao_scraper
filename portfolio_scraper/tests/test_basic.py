@@ -549,6 +549,28 @@ class TestDescriptionKeepsInlineText:
             "Another paragraph that is long enough to be read as a description of the work."
         )
 
+    def test_link_with_a_short_label_is_not_a_description(self, scraper_with_mock_cache):
+        """ "@ https://..." reaches 60 characters only through its link and stays out."""
+        html = """
+        <html>
+            <div class="project_title">Test Work</div>
+            <div class="project_content">
+                @ <a href="https://example.org/artworks/a-long-path-to-the-work?from=a-long-slug">https://example.org/artworks/a-long-path-to-the-work?from=a-long-slug</a><br>
+                A paragraph that is long enough to be read as a description of the work itself.<br>
+                From http://example.org/a-long-path-to-a-source-file-that-is-plain-text.html
+            </div>
+        </html>
+        """
+
+        result = _extract_from_html(scraper_with_mock_cache, html)
+
+        assert result is not None
+        # The plain-text URL line was a description before the inline change and still is.
+        assert result["description_en"] == (
+            "A paragraph that is long enough to be read as a description of the work itself.\n\n"
+            "From http://example.org/a-long-path-to-a-source-file-that-is-plain-text.html"
+        )
+
     def test_metadata_fields_are_unchanged_by_inline_tags(self, scraper_with_mock_cache):
         """Year, type and materials are still read from the per-tag lines."""
         html = """
