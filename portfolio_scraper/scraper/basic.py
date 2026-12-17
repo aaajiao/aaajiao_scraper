@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urljoin
 
 from bs4 import BeautifulSoup
+from bs4.element import CData, NavigableString, Tag
 
 from .constants import (
     BASE_URL, CACHE_DIR, SITEMAP_URL, TIMEOUT,
@@ -26,6 +27,57 @@ from .constants import (
 )
 
 logger = logging.getLogger(__name__)
+
+# Tags that only format text. A browser keeps their text on the line around them, so
+# "adapted from <a>a novel</a>. You play as ..." is one sentence, not three lines.
+INLINE_TEXT_TAGS = frozenset({
+    "a", "abbr", "acronym", "b", "bdi", "bdo", "big", "cite", "code", "del", "dfn",
+    "em", "font", "i", "ins", "kbd", "mark", "nobr", "q", "s", "samp", "small",
+    "span", "strike", "strong", "sub", "sup", "time", "tt", "u", "var", "wbr",
+})
+
+# Slideshow controls and file-type link labels. They are inline elements too, but they
+# keep a line of their own so the interference filter still removes them.
+CONTROL_LABEL_RE = re.compile(
+    r"^(?:Previous|Next\W*|Fullscreen|\(?\d+\s+of\s+\d+\)?|\.(?:vimeo|youku|pdf|video))$",
+    re.IGNORECASE,
+)
+
+
+def text_lines_keeping_inline(container: Tag) -> List[str]:
+    """Return the text of ``container`` as lines, without breaking at inline tags.
+
+    ``get_text(separator="\n")`` starts a new line at every tag, so a link or an
+    italic title inside a sentence splits it into fragments. Here only ``<br>`` and
+    tags outside ``INLINE_TEXT_TAGS`` start a new line. Newlines in the source text
+    still do, as before.
+
+    Args:
+        container: The element whose text to read.
+
+    Returns:
+        Non-empty lines, stripped.
+    """
+    parts: List[str] = []
+
+    def walk(node: Tag) -> None:
+        for child in node.children:
+            if isinstance(child, Tag):
+                joins_line = child.name in INLINE_TEXT_TAGS and not CONTROL_LABEL_RE.match(
+                    child.get_text().strip()
+                )
+                if joins_line:
+                    walk(child)
+                else:
+                    parts.append("\n")
+                    walk(child)
+                    parts.append("\n")
+            elif type(child) in (NavigableString, CData):
+                # Same string types get_text() reads: no comments, no doctype.
+                parts.append(str(child))
+
+    walk(container)
+    return [line.strip() for line in "".join(parts).split("\n") if line.strip()]
 
 
 class BasicScraperMixin:
@@ -383,6 +435,16 @@ class BasicScraperMixin:
                 for line in raw_lines:
                     if not any(re.match(p, line, re.IGNORECASE) for p in skip_patterns):
                         lines.append(line)
+
+                # Descriptions are read from lines that keep inline tags in place.
+                # `lines` above breaks at every tag: the field heuristics below were
+                # tuned on that, but it cuts a sentence at each link or italic title,
+                # and the cut-off pieces are too short to pass as description text.
+                desc_lines = [
+                    line
+                    for line in text_lines_keeping_inline(content_div)
+                    if not any(re.match(p, line, re.IGNORECASE) for p in skip_patterns)
+                ]
 
                 # Heuristic Parsing
 
@@ -830,7 +892,7 @@ class BasicScraperMixin:
                 # C. Descriptions (Longer lines)
                 # Lower threshold to 60 chars to catch shorter descriptions
                 # Also filter out non-description content
-                for line in lines:
+                for line in desc_lines:
                     line_len = len(line)
                     # Skip short lines
                     if line_len < 60:
