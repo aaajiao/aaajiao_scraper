@@ -1024,6 +1024,11 @@ class TestIsTypeString:
 class TestCacheHitCleansTitle:
     """Test that cache hits apply title cleaning and type-as-title fixes."""
 
+    @pytest.fixture(autouse=True)
+    def _page_unreachable(self, scraper_with_mock_cache):
+        # A cache hit reads the page once to check the record; keep these tests offline.
+        scraper_with_mock_cache.session.get = MagicMock(side_effect=requests.ConnectionError("offline"))
+
     def test_cache_hit_cleans_dirty_title(self, scraper_with_mock_cache):
         """Cached data with 'bot / 观察者' gets cleaned on cache hit."""
         url = "https://eventstructure.com/bot"
@@ -1146,3 +1151,97 @@ class TestLayer2PageCheck:
         result = scraper_with_mock_cache.extract_work_details_v2(self.URL)
 
         assert result["size"] == "1 x 2 m"
+
+
+class TestCachedRecordCheck:
+    """A cached record is checked against its page on its first read, and the cache kept."""
+
+    URL = "https://eventstructure.com/Liquid-Left"
+    HTML = """
+    <html>
+        <div class="project_title">Liquid Left</div>
+        <div class="project_content">
+            installation / 装置<br>
+            2024<br>
+            Liquid Left is a video game adapted from <a href="#">a novel, Liquid Left</a>. You play as didi, who wanders through the rooms of a flooded house.
+        </div>
+        <span class="tags">Filed under
+            <a href="https://eventstructure.com/filter/installation">installation</a>,
+            <a href="https://eventstructure.com/filter/2024">2024</a>
+        </span>
+    </html>
+    """
+    CACHED = {
+        "url": URL,
+        "title": "Liquid Left",
+        "title_cn": "装置",
+        "year": "2024",
+        "type": "Installation",
+        "size": "75 x 75 x 140 cm",
+        "materials": "",
+        "duration": "",
+        "credits": "",
+        # How the parser read the page before PR 3: cut at the link.
+        "description_en": "Liquid Left is a video game adapted from\n\n. You play as didi, who wanders through the rooms of a flooded house.",
+        "description_cn": "这件作品探讨了数字与物理景观之间的关系，利用多种材料创造出触觉体验。",
+        "source": "hybrid_layer2",
+    }
+
+    def _page(self, scraper):
+        response = MagicMock()
+        response.status_code = 200
+        response.content = self.HTML.encode()
+        scraper.session.get = MagicMock(return_value=response)
+        return scraper.session.get
+
+    def test_first_read_checks_and_keeps_the_cache(self, scraper_with_mock_cache):
+        scraper_with_mock_cache._save_cache(self.URL, dict(self.CACHED))
+        get = self._page(scraper_with_mock_cache)
+        scraper_with_mock_cache._extract_with_schema = MagicMock(side_effect=AssertionError("no Firecrawl call"))
+
+        result = scraper_with_mock_cache.extract_work_details_v2(self.URL)
+
+        # Layer 1 reads the page (and again for its images); no other URL is fetched.
+        assert {call.args[0] for call in get.call_args_list} == {self.URL}
+        assert result["title_cn"] == ""
+        assert result["size"] == ""
+        assert result["description_cn"] == ""
+        assert result["description_en"] == (
+            "Liquid Left is a video game adapted from a novel, Liquid Left. "
+            "You play as didi, who wanders through the rooms of a flooded house."
+        )
+        assert result["year"] == "2024"
+        assert scraper_with_mock_cache._load_cache(self.URL) == result
+
+    def test_later_reads_use_the_checked_record_without_a_request(self, scraper_with_mock_cache):
+        scraper_with_mock_cache._save_cache(self.URL, dict(self.CACHED))
+        self._page(scraper_with_mock_cache)
+        first = scraper_with_mock_cache.extract_work_details_v2(self.URL)
+        scraper_with_mock_cache.session.get = MagicMock(side_effect=AssertionError("no request"))
+
+        assert scraper_with_mock_cache.extract_work_details_v2(self.URL) == first
+
+    def test_unreadable_page_returns_the_record_and_checks_it_later(self, scraper_with_mock_cache):
+        scraper_with_mock_cache._save_cache(self.URL, dict(self.CACHED))
+        scraper_with_mock_cache.session.get = MagicMock(side_effect=requests.ConnectionError("offline"))
+
+        assert scraper_with_mock_cache.extract_work_details_v2(self.URL)["size"] == "75 x 75 x 140 cm"
+
+        self._page(scraper_with_mock_cache)
+        assert scraper_with_mock_cache.extract_work_details_v2(self.URL)["size"] == ""
+
+    def test_a_tidied_description_is_kept(self, scraper_with_mock_cache):
+        """One paragraph the extraction layer tidied is not mistaken for a cut one."""
+        cached = dict(
+            self.CACHED,
+            title_cn="",
+            size="",
+            description_cn="",
+            description_en="You play as didi, who wanders through the rooms of a flooded house.",
+        )
+        scraper_with_mock_cache._save_cache(self.URL, cached)
+        self._page(scraper_with_mock_cache)
+
+        result = scraper_with_mock_cache.extract_work_details_v2(self.URL)
+
+        assert result["description_en"] == cached["description_en"]

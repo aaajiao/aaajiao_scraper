@@ -21,7 +21,6 @@ from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from bs4.element import CData, NavigableString, Tag
 
-from .cache import RECORD_CACHE_VERSION
 from .constants import (
     BASE_URL, CACHE_DIR, SITEMAP_URL, TIMEOUT,
     MATERIAL_KEYWORDS, CREDITS_PATTERNS, TYPE_KEYWORDS,
@@ -1379,11 +1378,8 @@ class BasicScraperMixin:
             return works
         
         for filename in os.listdir(CACHE_DIR):
-            # Only load record cache files of the current version (not extract or
-            # discovery caches, nor records an older extractor wrote)
-            if filename.endswith(f".v{RECORD_CACHE_VERSION}.pkl") and not filename.startswith(
-                ("extract_", "discovery_")
-            ):
+            # Only load basic cache files (not extract or discovery caches)
+            if filename.endswith(".pkl") and not filename.startswith(("extract_", "discovery_")):
                 cache_path = os.path.join(CACHE_DIR, filename)
                 try:
                     with open(cache_path, "rb") as f:

@@ -12,6 +12,7 @@ All methods integrate with the caching system to reduce API costs.
 
 import json
 import logging
+import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -30,7 +31,7 @@ from .constants import (
 )
 from .basic import (
     is_artwork, normalize_year, parse_size_duration, is_extraction_complete,
-    title_cn_is_supported, value_is_supported,
+    title_cn_is_supported, value_is_supported, _compact,
 )
 
 logger = logging.getLogger(__name__)
@@ -38,6 +39,31 @@ logger = logging.getLogger(__name__)
 # Fields the extraction layer may only fill with text from the work's own page.
 # Credits are left out: the layer rewrites them as "role: name" lists.
 PAGE_CHECKED_FIELDS = ('materials', 'size', 'duration', 'description_en', 'description_cn')
+# Written next to a cached record once it has been checked against its page, so a
+# record cached before the check is checked on its first read and kept after.
+PAGE_CHECK_MARKER_SUFFIX = '.page-checked'
+PAGE_CHECK_VERSION = '1'
+
+
+def _was_cut_at_links(cached: str, fresh: str) -> bool:
+    """Tell whether ``cached`` is ``fresh`` as the parser read it before PR 3.
+
+    That parser started a new paragraph at every tag, so a sentence with a link in
+    it became two paragraphs, and pieces under 60 characters were dropped. The sign
+    is two consecutive cached paragraphs that both lie in one paragraph of the
+    fresh text. A description the extraction layer tidied (one paragraph, a
+    reference marker or a URL left out) does not show it, and is kept.
+    """
+    if not cached or not fresh or not value_is_supported(cached, fresh):
+        return False
+    cached_parts = [_compact(part) for part in cached.split("\n\n") if _compact(part)]
+    fresh_parts = [_compact(part) for part in fresh.split("\n\n") if _compact(part)]
+    for first, second in zip(cached_parts, cached_parts[1:]):
+        for part in fresh_parts:
+            start = part.find(first)
+            if start >= 0 and part.find(second, start + len(first)) >= 0:
+                return True
+    return False
 
 
 class FirecrawlMixin:
@@ -1323,6 +1349,68 @@ class FirecrawlMixin:
         logger.warning(f"⚠️ Skipping Layer 2 title_cn (not given by the page): {title_cn}")
         return ''
 
+    def _check_cached_record(self, url: str, cached: Dict[str, Any]) -> Dict[str, Any]:
+        """Check a cached record against its page once, keeping the cache.
+
+        Records cached before the page check can hold values the extraction layer
+        wrote itself, and descriptions the parser cut short before it kept linked
+        words (PR 3). On the first read of such a record this reads the page with
+        Layer 1 (an HTTP request, no Firecrawl credits) and:
+
+        - replaces each materials, size, duration, description and Chinese title
+          value the page does not hold with Layer 1's value if the page holds that,
+          or empties it;
+        - replaces a description the old parser cut at links with Layer 1's
+          (see ``_was_cut_at_links``).
+
+        The checked record is saved back to the cache with a marker beside it, so
+        later reads use it as they are, with no request. If the page cannot be read,
+        the record is returned unchanged and checked on a later read.
+        """
+        marker = os.path.splitext(self._get_cache_path(url))[0] + PAGE_CHECK_MARKER_SUFFIX
+        try:
+            with open(marker, encoding="utf-8") as handle:
+                if handle.read().strip() == PAGE_CHECK_VERSION:
+                    return cached
+        except OSError:
+            pass
+        if not hasattr(self, "extract_metadata_bs4"):
+            return cached
+        local_data = self.extract_metadata_bs4(url) or {}
+        page_text = getattr(self, "_page_texts", {}).pop(url, None)
+        if page_text is None:
+            return cached
+
+        checked = dict(cached)
+        titles = [t for t in (checked.get('title'), local_data.get('title')) if t]
+
+        def on_page(field: str, value: str) -> bool:
+            if field == 'title_cn':
+                return any(title_cn_is_supported(value, page_text, t) for t in titles)
+            return value_is_supported(value, page_text)
+
+        for field in PAGE_CHECKED_FIELDS + ('title_cn',):
+            value = checked.get(field)
+            fresh = local_data.get(field)
+            fresh = fresh if isinstance(fresh, str) and fresh.strip() and on_page(field, fresh) else ''
+            if not isinstance(value, str) or not value.strip():
+                continue
+            if not on_page(field, value):
+                logger.warning(f"⚠️ Cached {field} is not on the page, replaced: {value[:60]}")
+                checked[field] = fresh
+            elif field in ('description_en', 'description_cn') and _was_cut_at_links(value, fresh):
+                logger.info(f"Cached {field} was cut short, using the page's full text")
+                checked[field] = fresh
+
+        if checked != cached and self.use_cache:
+            self._save_cache(url, checked)
+        try:
+            with open(marker, "w", encoding="utf-8") as handle:
+                handle.write(PAGE_CHECK_VERSION)
+        except OSError as exc:
+            logger.debug(f"Could not write page-check marker: {exc}")
+        return checked
+
     def extract_work_details_v2(self, url: str) -> Optional[Dict[str, Any]]:
         """Optimized two-layer extraction strategy for maximum completeness.
 
@@ -1366,6 +1454,7 @@ class FirecrawlMixin:
                     cached['title_cn'] = ''
                     if self.use_cache:
                         self._save_cache(url, cached)
+                cached = self._check_cached_record(url, cached)
                 logger.debug(f"Cache hit: {url}")
                 return cached
 
