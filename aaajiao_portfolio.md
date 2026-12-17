@@ -316,7 +316,7 @@ The artist compares this months-long, severe lockdown to a "Stanford Prison Expe
 Through "Guard," the artist seeks to provoke contemplation on the human predicament under authoritarian rule, while also critically examining his own position as someone who has left Shanghai, now lives in Berlin, and holds the privilege of narrating the pains and traumas of this era.
 
 ---
-### [Minority Algorithm](https://eventstructure.com/Minority-Algorithm) / 少数算法
+### [Minority Algorithm](https://eventstructure.com/Minority-Algorithm)
 
 **Year**: 2023-2024
 
@@ -382,7 +382,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: In Prompt Engineering, aaajiao employs AI as both medium and metaphor, engineering a generative loop where technological processes mirror societal constructs. Utilizing the Toxxy Style LoRA model—specifically finetune to generate images of gender-transitioning individuals during mid-transformation states—the artist creates a paradoxical “Anime-style girl” avatar whose synthetic speech recursively recites the algorithmic prompts that birth her existence. The work positions AI generation as modern alchemy, where “cuteness” becomes a technological spell encoding complex sociopolitical negotiations about gender, identity, and the ontological status of synthetic beings.
 
 ---
-### [Seed 1348845846](https://eventstructure.com/Seed-1348845846-1279984655) / 种子 1348845846
+### [Seed 1348845846](https://eventstructure.com/Seed-1348845846-1279984655)
 
 **Year**: 2023-2024
 
@@ -392,10 +392,8 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Size**: 180cm*180cm
 
-**Description**: This artwork explores the intersection of digital and traditional art forms, utilizing techniques such as digital printing and manual silk screening on linen to create a unique visual experience.
-
 ---
-### [Seed: 3339138223](https://eventstructure.com/Seed-3339138223-3632602548) / 种子: 3339138223
+### [Seed: 3339138223](https://eventstructure.com/Seed-3339138223-3632602548)
 
 **Year**: 2023-2024
 
@@ -406,7 +404,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: A ghost rover of a secondary girl in Cyberspace, vintage camera, dreamy, fantasy concept art by Tony DiTerlizzi, Peter Mohrbacher, Alphonse Mucha, and Greg Rutkowski, pale hair, uber nordic.
 
 ---
-### [Seed: 3864673680](https://eventstructure.com/Seed-3864673680-2020419678-861016247) / 种子：3864673680
+### [Seed: 3864673680](https://eventstructure.com/Seed-3864673680-2020419678-861016247)
 
 **Year**: 2024
 
@@ -432,7 +430,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: This is a chart circulated on the internet that records the scoring of Uighur residents by a Chinese government agency. On the far right of the chart, there are three options: "放心 / comfortable," "一般 / average," and "不放心 / uneasy." These are three common adjectives in Simplified Chinese. However, in the context of the Chinese government's attempts to assimilate Uighur residents in China, these most common adjectives become extremely violent. As a member of a minority ethnicity living in Germany, I also feel the violence that language continually presents in institutionalized movements, reminding us through the confrontation of two languages of the invisibility of power violence and the immense fear it inflicts on individuals. Choosing two official system fonts used in China and Germany, namely FangSong GB2312 and DIN1451, respectively. Additionally, to verify the authenticity of documents circulating on the internet, found Japanese publications that conducted research using the same documents.
 
 ---
-### [Unzip](https://eventstructure.com/Unzip) / 解压
+### [Unzip](https://eventstructure.com/Unzip)
 
 **Year**: 2022-2023
 
@@ -445,7 +443,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: aaajiao’s “Unzip” is a 88 zip sub-package file. Each zip is an NFT. If the collector wishes to unzip the sub-package, they must collect all of the 88 zip sub-packages. Is it possible that an NFT, which creates value out of trading, may also inspire curiosity and solidarity through trading?
 
 ---
-### [landscape 003](https://eventstructure.com/landscape-003) / 风景 003
+### [landscape 003](https://eventstructure.com/landscape-003)
 
 **Year**: 2022
 
@@ -454,7 +452,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Size**: 222 x 109 cm
 
 ---
-### [landscape 002](https://eventstructure.com/landscape-002) / 风景 002
+### [landscape 002](https://eventstructure.com/landscape-002)
 
 **Year**: 2022
 
@@ -463,7 +461,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Size**: 200 x 200 cm
 
 ---
-### [landscape 001](https://eventstructure.com/landscape-001) / 风景 001
+### [landscape 001](https://eventstructure.com/landscape-001)
 
 **Year**: 2022
 
@@ -472,10 +470,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Materials**: screen printing, silicone skin, acrylic, oil-based paint
 
 **Size**: 180 x 170 cm
-
-**中文描述**: 这件作品探讨了数字与物理景观的交汇，利用多种材料创造出一种触觉体验，反映当代环境问题。
-
-**Description**: This artwork explores the intersection of digital and physical landscapes, utilizing various materials to create a tactile experience that reflects on contemporary environmental issues.
 
 ---
 ### [icon 2018 - 2022](https://eventstructure.com/icon-2018-2022-Diaspora-as-History) / Diaspora as History
@@ -487,8 +481,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Materials**: screen printing, chevron board, metal frame, acrylic paint
 
 **Size**: 85 x 99 cm
-
-**Description**: This series of artworks explores the concept of diaspora through various mediums, reflecting on cultural identity and displacement.
 
 ---
 ### [cursor-traces](https://eventstructure.com/cursor-traces) / 光标痕迹
@@ -524,7 +516,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Size**: Dimension variable
 
 ---
-### [Siu~](https://eventstructure.com/Siu) / 装置
+### [Siu~](https://eventstructure.com/Siu)
 
 **Year**: 2021
 
@@ -554,7 +546,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: ddrk.me is a website called Low-End Film and TV. It is not difficult to figure that “ddrk” is not the pinyin initials of "Low-End Film and TV", but of "Low-End Population" (dī duān rén kǒu). On the About page of the website, the webmaster writes that “Our goal is to provide the most convenient online viewing experience for both computers and mobile devices with ultra-clear picture quality. The domain name ddrk.me is self-deprecating and does not refer to you as a visitor to the site, so please do not take it personally." I habitually checked the domain name's whois information, recorded it, later printed it on industrial films, and included them in the space. These films easily generate static electricity, stick to the skin, the floor and walls, and absorb dust.
 
 ---
-### [landscape000](https://eventstructure.com/landscape000) / 装置
+### [landscape000](https://eventstructure.com/landscape000)
 
 **Year**: 2018-2021
 
@@ -569,7 +561,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: Those who meditate in the park, who enjoy the spring sun in the subway, who walk in melting slippers on a blazing hot concrete floor and who climb out of the city water system, in these regimented landscapes I see the loss of self-consistency, sad boredom, bloated emotions, a bunch of landscapes.
 
 ---
-### [icon011](https://eventstructure.com/icon011) / 装置
+### [icon011](https://eventstructure.com/icon011)
 
 **Year**: 2020-2021
 
@@ -582,7 +574,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: The “icon” series portrays the User using the mobile app Pixelable to send social media updates. Among the friction of fingers and smart devices, fragmented attention taps against each other, hearing echoes that remain on the screen.
 
 ---
-### [biubiu](https://eventstructure.com/biubiu) / 数码打印
+### [biubiu](https://eventstructure.com/biubiu)
 
 **Year**: 2021
 
@@ -609,10 +601,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Duration**: 00’10''
 
-**中文描述**: 《共识，地缘政治，链，电池》是一件视频装置作品，探讨了技术与政治话语的交汇。该作品邀请观众反思数字共识在当代地缘政治中的影响。
-
-**Description**: Consensus, geopolitics, chain, battery is a video installation that explores the intersections of technology and political discourse. The work invites viewers to reflect on the implications of digital consensus in contemporary geopolitics.
-
 ---
 ### [Free will, open mic, GFW, confessions](https://eventstructure.com/Free-will-open-mic-GFW-confessions) / 自由意志，开放麦，墙，告解
 
@@ -623,10 +611,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Size**: 16 x 24 x 3.8 cm
 
 **Duration**: 00’10''
-
-**中文描述**: 自由意志，开放麦，墙，告解是一件视频装置，探讨了在数字审查背景下自由与表达的主题。
-
-**Description**: Free will, open mic, GFW, confessions is a video installation that explores themes of freedom and expression in the context of digital censorship.
 
 ---
 ### [Fabric, computational wind, OCD, search](https://eventstructure.com/Fabric-computational-wind-OCD-search) / 织物，计算风，强迫症，搜寻
@@ -639,10 +623,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Duration**: 00’12''
 
-**中文描述**: 织物，计算风，强迫症，搜寻是一件视频装置，探讨了技术与人类行为的交集，反映了在数字时代搜索的强迫性。
-
-**Description**: Fabric, computational wind, OCD, search is a video installation that explores the intersection of technology and human behavior, reflecting on the compulsive nature of searching in the digital age.
-
 ---
 ### [Prophecy, nullification algorithm, shaman, conspiracy](https://eventstructure.com/Prophecy-nullification-algorithm-shaman-conspiracy) / 预言，失效算法，萨满，阴谋
 
@@ -654,8 +634,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Duration**: 00’29''
 
-**Description**: Prophecy, nullification algorithm, shaman, conspiracy is a video installation that explores the intersection of technology and spirituality, questioning the nature of prophecy in the digital age.
-
 ---
 ### [Climate Bits](https://eventstructure.com/Climate-Bits) / 气候碎片
 
@@ -663,10 +641,8 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Type**: Website
 
-**Description**: aaajiao 徐文恺
-
 ---
-### [NTFs_aaajiao](https://eventstructure.com/NTFs_aaajiao) / 加密, zip 文件
+### [NTFs_aaajiao](https://eventstructure.com/NTFs_aaajiao)
 
 **Year**: 2020-2021
 
@@ -700,8 +676,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Materials**: SLA UV resin, PLA polylactide, TPU thermoplastic polyurethane, magnet
 
-**Size**: 75 x 75 x 140 cm
-
 ---
 ### [Deep Simulator](https://eventstructure.com/Deep-Simulator-is-a-metagame) / 深渊模拟器
 
@@ -713,9 +687,37 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Video**: https://player.vimeo.com/video/463557085
 
-**中文描述**: 深渊模拟器由aaajiao创作，通过各种隐喻和工具探索自由意志和创造力的概念。它邀请参与者与自己对现实和选择的看法进行互动。
+**中文描述**: “好，注意听了，游荡的人。
 
-**Description**: Deep Simulator from aaajiao explores the concept of free will and creativity through various metaphors and instruments. It invites participants to engage with their own perceptions of reality and choice.
+火龙石主宰了你在洞穴里的一生，也就是你们所谓“活着”的阶段，如果希望具有更强的自由意志与创造力，可以考虑使用它。
+
+三昧蘑菇是禅定助手，它能改变或扩展你对爱的看法，如果你愿意体验，可以考虑使用它。
+
+悬浮的威利斯是梦境指导灵，如果你对梦境的探索和掌控感兴趣，可以考虑使用它，虽然我想提醒你，它的稳定性不够，存在黑化的可能。
+
+灵盖草是你将死之时超越恐惧的超级工具包，如果你生活中时常发生和死亡有关的事，可以考虑使用它。
+
+白手套是揭示一切幻术的幻术之王，如果你对艺术感兴趣，可以考虑使用它。
+
+至于我们，totem，号称是最厉害的’体验容器’，那里有无数的法器可以供你一次次的重新发现、把玩和实验，但我们唯一的缺陷——容器最容易碎，最容易毁坏。
+
+好了，现在你可以开始选择法器了，当你选择后，会有一句专属的箴言送给你，带上它进入下一个’新现实’吧。”
+
+**Description**: “Okay. Listen carefully, wanderer.”
+
+Fire Dragon Stone dominates your life in the cave, which is what you call the ‘living’ stage. If you wish to have stronger free will and creativity, you may consider activate it.
+
+Samashroom can be your assistant of meditation. It can change or expand your view of love. If you are willing to experience it, you may consider taking it.
+
+Floating Wileys is the guide of dreams. If you are interested in exploring ad controlling dreams, you may consider following it. However, I must remind you that the Floating Wileys is not stable, and it might lead you into the vortex of dream and lose your lucidity.
+
+Crown Straw is the ‘survival kit’ for surpassing fear when you are close to death. If you often encounter death-related events in your life, you may considering applying it.
+
+The White Glove is the king of illusion who reveals all illusions. If you are interested in art, you may consider wearing it.
+
+As for us, Totem, is known as the most powerful ‘experience container’. There are countless magical instruments available for you to rediscover, play and experiment again and again. Our only flaw is that the container is fragile and breakable.
+
+Alright. Now you may choose your own instrument. After the decision is made, there will be a motto exclusively created for you. Take it and enter the next ‘new reality’.
 
 ---
 ### [Eyes Fur](https://eventstructure.com/Eyes-Fur) / 眼睛毛
@@ -752,10 +754,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Size**: Dimension variable
 
-**中文描述**: 橡皮软糖是一件装置艺术作品，探讨了物质性与感知之间的相互作用，利用多种技术创造出动态的视觉体验。
-
-**Description**: gumdrop is an installation artwork that explores the interplay between materiality and perception, utilizing a variety of techniques to create a dynamic visual experience.
-
 ---
 ### [natural materials](https://eventstructure.com/natural-materials) / 自然材料
 
@@ -778,10 +776,6 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Size**: 60 x 120 cm
 
-**中文描述**: 这件作品探讨了自然与人工之间的关系，使用模仿自然形态的材料，同时又完全是合成的。装置邀请观众反思人类干预自然环境的影响。
-
-**Description**: This artwork explores the relationship between nature and artificiality, using materials that mimic natural forms while being entirely synthetic. The installation invites viewers to reflect on the impact of human intervention in natural environments.
-
 ---
 ### [fur](https://eventstructure.com/fur) / 毛
 
@@ -795,12 +789,8 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Video**: https://player.vimeo.com/video/413358085
 
-**中文描述**: 这件作品是一个毛绒物体，玩弄感知和互动的概念。它邀请观众与材料性和装置的玩乐性质进行互动。
-
-**Description**: This artwork is a stuffed object that plays with the concept of perception and interaction. It invites viewers to engage with the materiality and the playful nature of the installation.
-
 ---
-### [landscape004.gif](https://eventstructure.com/landscape004-gif) / LED屏幕, gif
+### [landscape004.gif](https://eventstructure.com/landscape004-gif)
 
 **Year**: 2019-2020
 
@@ -843,12 +833,8 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 
 **Size**: 220 × 150 × 120 cm
 
-**中文描述**: 作品是与WLL和沈赳赳共同完成，探讨了空间和材料性的概念。
-
-**Description**: Cave is an installation artwork created in collaboration with WLL and Shen jiujiu. It explores the concept of space and materiality through various mediums.
-
 ---
-### [CROSSING STORIES](https://eventstructure.com/CROSSING-STORIES) / 交错的故事
+### [CROSSING STORIES](https://eventstructure.com/CROSSING-STORIES)
 
 **Year**: 2020
 
@@ -872,7 +858,7 @@ Through "Guard," the artist seeks to provoke contemplation on the human predicam
 **Description**: landscape 005 limited to animal crossing / landscape 005 动森限定
 
 ---
-### [protester/cursor/eyes](https://eventstructure.com/protester-cursor-eyes) / 游行者/光标/眼睛
+### [protester/cursor/eyes](https://eventstructure.com/protester-cursor-eyes)
 
 **Year**: 2020
 
@@ -928,12 +914,8 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Size**: 16 x 16 x 6 cm
 
-**中文描述**: 这件作品是icongif系列的一部分，通过LED屏幕和GIF展示数字艺术。该装置邀请观众参与技术与视觉艺术的互动。
-
-**Description**: This artwork is a part of the icongif series, showcasing digital art through LED screens and GIFs. The installation invites viewers to engage with the interplay of technology and visual art.
-
 ---
-### [icon 006](https://eventstructure.com/icon-006-008) / 丝网印刷
+### [icon 006](https://eventstructure.com/icon-006-008)
 
 **Year**: 2019
 
@@ -942,10 +924,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Materials**: Screen printing, chevron board, metal frame, acrylic paint
 
 **Size**: 99 x 99 cm
-
-**中文描述**: 这件作品探讨了传统与当代印刷技术的交汇，利用多种材料创造出独特的视觉体验。
-
-**Description**: This artwork explores the intersection of traditional and contemporary techniques in printmaking, utilizing a combination of materials to create a unique visual experience.
 
 ---
 ### [nature](https://eventstructure.com/nature) / 自然
@@ -957,10 +935,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Materials**: Polyurethane foam for fire protection
 
 **Size**: 180 x 180 cm
-
-**中文描述**: 这件作品探讨了自然与人造材料之间的关系，使用聚氨酯泡沫作为媒介，反映了防火保护及其影响。
-
-**Description**: This artwork explores the relationship between nature and artificial materials, using polyurethane foam as a medium to reflect on fire protection and its implications.
 
 ---
 ### [GATE x SANKUANZ x aaajio DIY "HTTP404" SET](https://eventstructure.com/HTTP-404)
@@ -974,7 +948,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: 404 is the error message which appears on blocked websites in China. Translating the digital message back into analog form, 404 is aaajiao’s subtle commentary on censorship and the flow of information in our digital culture. The message is always the same, no matter the diversity of content it is covering from view. Entirely site-specific, this work takes a new form with each installation; multiplying the message 404 in a diversity of forms and contexts.
 
 ---
-### [party](https://eventstructure.com/party) / 网站, 视频
+### [party](https://eventstructure.com/party)
 
 **Year**: 2019
 
@@ -996,8 +970,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Materials**: code base on / 编码开发自
 
 **Size**: Dimension variable / 尺寸可变
-
-**中文描述**: 这件作品是一个数字作品，探讨了抗议与数字交流之间的交集，通过使用表情符号。它反映了符号如何以简化的形式传达复杂的情感和信息。
 
 ---
 ### [the last media](https://eventstructure.com/the-last-media) / 末日媒体
@@ -1025,22 +997,32 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Size**: Dimension variable / 尺寸可变
 
-**Duration**: 00:04:30
+**Description**: Efremidis Gallery is pleased to present A.I. Goooooooooogle infiltration by Shanghai- and Berlin-based artist and activist aaajiao.
 
-**中文描述**: 作品是与许聪共同完成。作品基于对Google的AVA程序的探索、利用和批判。aaajiao利用AVA的自由可用数据集，操控图像，保持AVA的视觉语言，同时消除所需的信息。
+Born in 1984 in Xi’an, China, aaajiao is the virtual persona of Xu Wenkai. His work is often a pointed reflection on the ever-expanding role media plays in our lives. A particular focus in his work lies with an exploration of the internet, how data is processed, the blogosphere and China’s Great Fire Wall.
 
-**Description**: The work A.I. Goooooooooogle infiltration consists of ten screens placed across the almost 14-meter long wall facing out towards Ernst-Reuter-Platz, exploring, utilizing and critiquing Google’s AVA program. This piece was done in collaboration with XuCong. The work bases on the freely available, already processed datasets from AVA and manipulates the image, maintaining the visual language of AVA while eliminating the desired information. The processed output of AVA can be found online, and the work reflects on the influence of data in our lives.
+A.I. Goooooooooogle infiltration, consisting of ten screens placed across the almost 14-meter long wall facing out towards Ernst-Reuter-Platz, explores, utilizes and critiques Google’s AVA program.
+
+AVA or Atomic Visual Actions is part of the Perception Team at Google AI. As is clearly stated on their website, their long-term technology mission is to enable machines to achieve human-level intelligence in sensory perception, at super-human scales. In particular, they are excited about imbuing computers with “social visual intelligence” or the ability to perceive what humans are doing, what might they do next and what they are trying to achieve.
+
+Following the initial interest and hype of the 1980s, the interest in AI died down after inflated expectations were not met. After this so-called ‘AI winter’, interest has reawakened, and already a point has been reached where artificial intelligence is informing many of the decisions we make, and it is continuing its infiltration into our daily lives. For AI to learn, large already processed data sets are needed. AVA receives its raw datasets from a freely accessible, enormous, continuously updated and diverse databank; YouTube. Ultimately the ground level for AI is human. ‘Data workshops’ have popped up, particularly in China, where young workers sit and view images, tagging them with dots, lines, and descriptions.
+
+The processed output of AVA can be found online. At the moment of writing, entries are included for a range of actions, including smoking, dancing, listening to, sing, reach, crouch and kneel.
+
+aaajiao takes the freely available, already processed datasets from AVA and manipulates the image. While maintaining the visual language of AVA, with its use of the purple bounding boxes, he eliminates the desired information. An overload of images is flashing increasingly more rapid before the viewer. Mundane movements take on an air of suspicion hidden from view.
+
+The work A.I. Goooooooooogle infiltration is installed on the ground floor of the former IBM building on Ernst-Reuter-Platz. Here, in the 1960s, the first data processors were installed, clearly on view to all passersby in West-Berlin.
+
+Now we are the data, we provide the data, we analyze the data and are continuously more influenced by our own data. Logged in, cookies saved, and continuously tracked, our lives are lived more and more online. The potential influence our own data may have over us is looming before us.
 
 ---
-### [icon 002](https://eventstructure.com/icon-002-005) / 丝网印刷, 雪弗板, 金属框, 水性漆
+### [icon 002](https://eventstructure.com/icon-002-005)
 
 **Year**: 2018
 
 **Type**: Installation
 
 **Size**: 96 × 91 cm
-
-**中文描述**: 这件作品是一个丝网印刷作品，利用雪弗板和金属框架，展示了艺术家对材料和形式的独特处理。
 
 ---
 ### [bots](https://eventstructure.com/bots) / 观察者们
@@ -1084,8 +1066,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Type**: Installation
 
 **Materials**: PVC sheet, Solar film
-
-**Size**: Dimension variable
 
 **中文描述**: 2018年1月6日，千高原艺术空间的1000+实验项目空间将启动新年的第一个计划，带来艺术家aaajiao的个人项目“暴食／Gluttony”。千高原的实验项目空间以新锐艺术家的实验性创作为主，不追求作品与主题的成熟度或完整性，而是以更加开放的姿态，探索创作与展示的可能性，并努力带来特殊的观展体验。aaajiao，是年轻艺术家徐文恺的化名，也是他虚构的网络分身。他于1984年出生于中国最古老城市之一的西安，现生活和工作在上海与柏林两地。aaajiao的创作结合了浓重的反乌托邦意识，以及对文人精神的反思。他的很多作品都致力于探索新的科技和媒体影响之下的文化与社会现象。作品涵盖了社交媒体写作，数据处理，以及网络和移动媒介下的新美学景观，将今天中国特殊的社交媒体文化和科技带入了国际艺术的讨论当中。aaajiao的创作跨越不同的媒介，且数量和形态都非常丰富。在2017年，他的作品主要有影像作品“档案糖纸”，“进度条”，“柱”，“糖纸”，“乱数假文”；装置作品“404”，“水侧.石油”，“膜化”；声音装置“集群行为”；Gif动画作品“头像”等十余件，都围绕着以网络及其视觉和文化现象为基础的，对社会学话题，或者视觉与图像形态的探索。而在2018年的伊始，“Gluttony / 暴食”作为新的1000+实验项目将在千高原艺术空间继续这一线索，探究“作为自我的观察者将如何与吞噬痛苦的暴食自我相处？”，此项目从属于 “Membranization / 膜化系列”——从使用机器，到与机器共谋，甚至被机器所挟持，人类的情绪在面对机器时发生着微妙的变化，记录这些变化已经无法使用那些腐烂发酵的社交媒体，一些材料的组合却能够清晰刻画些许情绪的轮廓，材料本身的轻质属性同样暗示着情绪的隐蔽性。
 
@@ -1253,10 +1233,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Video**: https://player.vimeo.com/video/226569797
 
-**中文描述**: 膜化是一件装置艺术作品，探讨了膜的概念及其在各种背景下的意义。该作品邀请观众思考不同存在状态之间的界限和转变。
-
-**Description**: Membranization is an installation artwork that explores the concept of membranes and their implications in various contexts. The work invites viewers to reflect on the boundaries and transitions between different states of being.
-
 ---
 ### [WYSIWYG](https://eventstructure.com/WYSIWYG) / 所见即所得
 
@@ -1265,8 +1241,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Type**: Installation
 
 **Materials**: Pcb, smt placement, metal and PVC accessories
-
-**Size**: Dimension variable
 
 **Video**: https://player.vimeo.com/video/226570625
 
@@ -1300,12 +1274,8 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Size**: Dimension variable / 尺寸可变
 
-**中文描述**: 棉的浪是一个装置艺术作品，探讨数字与物理领域之间的互动，利用UV打印技术创造出动态的视觉体验。
-
-**Description**: Foam Wave is an installation that explores the interaction between digital and physical realms, utilizing UV printing techniques to create a dynamic visual experience.
-
 ---
-### [light_7.pmap](https://eventstructure.com/light_7-pmap) / 优盘.pmap
+### [light_7.pmap](https://eventstructure.com/light_7-pmap)
 
 **Year**: 2017
 
@@ -1339,7 +1309,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: Overlap / 双重 - 用光来描摹并不可见的现场状态，与现场再并置，不稳定和不准确感由此构成。
 
 ---
-### [Org.a](https://eventstructure.com/Org-a) / 装置
+### [Org.a](https://eventstructure.com/Org-a)
 
 **Year**: 2016
 
@@ -1347,9 +1317,11 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Materials**: PVC sheet with UV print
 
-**Size**: Dimension variable
+**中文描述**: REFORMERart荣幸邀请到艺术家aaajiao(徐文恺)特别为湖南路5号新媒体空间定制新作《org.a》。展览作品将中国主流新闻门户网站之一自1999年至2016年的首页线框结构图（wireframe）视觉化，aaajiao将数据结构作为可对比观赏的横幅景观，以此考察在信息数据与日常生活紧密关联的当下，人对信息的消化与消费的变与不变。
 
-**中文描述**: aaajiao(徐文恺)是一位媒体艺术家和媒体与互联网活动家，他通过可视化1999年至2016年中国主流新闻门户网站的线框结构图创作了他的最新作品。该作品表现为一个数字横幅的景观，赋予作品抽象描述的物理形式。最终，这件作品表达了对当今“数字世界”中信息消费的反对，这是一种“廉价而无用”的消费，无法创造任何有意义的东西。aaajiao将数据结构转化为变化的可比数字形式或“横幅”，以探讨在信息数据与日常生活日益紧密结合的时代，人们在消费和消化信息时是否发生变化。该作品的名称像是一个组织或行动的代号，听起来像是一个代码命令，隐含着双重意图。我们欢迎该作品首次占据湖南路REFORMERart城市公共艺术空间。
+作品名称“org.a”像是一种组织（organization）或行动（operation）的代码，似乎潜含着一道程序命令（code），并具备延续性。
+
+本项目首次呈现于湖南路REFORMERart城市公共艺术空间。
 
 **Description**: aaajiao(Xu Wenkai) is a media artist and a media and internet activist, he created his new work by visualizing Chinese mainstream news portals wireframe from 1999 to 2016. This work is expressed as a digital landscape of banners that give physical form to the works abstract description. Ultimately this work expresses objection to the consumption of information occurring in todays ‘digital world’, a form of ‘cheap and useless’ consumption that does not create anything meaningful. aaajiao makes data structure into changing comparative digital forms or ‘banners’ to investigate whether people change through consuming and digesting information in this age where information data and daily life are binding ever more closely. The title of this work like a code name of an organization or operation, sounds like a code command, concealing its double intent. We welcome ’s first occupation of REFORMERart city public art space on Hunan Road.
 
@@ -1361,8 +1333,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Type**: Installation
 
 **Materials**: USB installation, data of xindanwei, text
-
-**Description**: A Dead Innovative Company is an installation that features an automatic font file copy to a USB flash drive, showcasing data from xindanwei.
 
 ---
 ### [Windows Gravestone](https://eventstructure.com/Windows-Gravestone) / 视窗碑林
@@ -1438,7 +1408,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: When a website to die.
 
 ---
-### [Limited Landscape, Unlimited Wave 3](https://eventstructure.com/Limited-Landscape-Unlimited-Wave-3) / 无限风景，有限波动3
+### [Limited Landscape, Unlimited Wave 3](https://eventstructure.com/Limited-Landscape-Unlimited-Wave-3)
 
 **Year**: 2015
 
@@ -1452,18 +1422,12 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Video**: https://player.vimeo.com/video/261277602
 
-**中文描述**: 这件作品探讨了人类感知与数字景观之间的互动，利用视频投影和互动元素创造观看者与视觉展示之间的对话。
-
-**Description**: This artwork explores the interaction between human perception and digital landscapes, utilizing video projections and interactive elements to create a dialogue between the viewer and the visual display.
-
 ---
 ### [Majorelle x aaajiao LLUW](https://eventstructure.com/Majorelle-x-aaajiao-LLUW) / Majorelle x aaajiao LLUW
 
 **Year**: 2015-2016
 
 **Type**: Video
-
-**Materials**: TPU, fabric
 
 **Video**: https://vimeo.com/157851613
 
@@ -1480,7 +1444,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Materials**: 3D打印树脂 /  3D printing Resin
 
-**Size**: 75 x 75 x 140 cm
+**Size**: 30 x 30 x 27cm
 
 **Description**: This piece was done in collaboration with Xu Cong. / 作品是与许聪共同完成。
 
@@ -1515,7 +1479,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: Based on the 2013 video/program work Meta, the real-time generative 3D shape of Meta is shredded and constitutes 2D information bits.
 
 ---
-### [Untitled - 1](https://eventstructure.com/Untitled-1) / 无题 - 1
+### [Untitled - 1](https://eventstructure.com/Untitled-1)
 
 **Year**: 2015
 
@@ -1525,12 +1489,8 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Duration**: 4’00''
 
-**中文描述**: 这个视频装置探讨了技术与人类经验的交集，邀请观众反思他们与数字媒体的关系。
-
-**Description**: This video installation explores the intersection of technology and human experience, inviting viewers to reflect on their relationship with digital media.
-
 ---
-### [Untitled - 2](https://eventstructure.com/Untitled-2) / 未命名 - 2
+### [Untitled - 2](https://eventstructure.com/Untitled-2)
 
 **Year**: 2015
 
@@ -1540,10 +1500,8 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Duration**: 4'00''
 
-**中文描述**: 这件作品是一个视频装置，探讨数字与物理空间之间的相互作用，利用LCD显示器和压克力组件创造沉浸式体验。
-
 ---
-### [Untitled - 0](https://eventstructure.com/Untitled-0) / 无题 - 0
+### [Untitled - 0](https://eventstructure.com/Untitled-0)
 
 **Year**: 2015
 
@@ -1552,8 +1510,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Size**: 16 x 24 x 3.4cm
 
 **Duration**: 4’00''
-
-**中文描述**: 这件作品是一个视频装置，探讨了技术与人类经验的交汇。它邀请观众反思数字时代感知的本质。
 
 ---
 ### [Karesansui](https://eventstructure.com/Karesansui-KeeClub) / 枯山水
@@ -1564,7 +1520,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Materials**: sponges, metal insert
 
-**Size**: Dimension variable
+**Size**: size variable
 
 **Video**: https://player.vimeo.com/video/140556058
 
@@ -1573,7 +1529,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: *Karesansui or "dry landscape" is made possible with the collaboration of Xu Cong (media artist).
 
 ---
-### [Untitled](https://eventstructure.com/Untitled) / 未命名
+### [Untitled](https://eventstructure.com/Untitled)
 
 **Year**: 2015
 
@@ -1586,7 +1542,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **中文描述**: 作品是与许聪完成。
 
 ---
-### [Limited Landscape, Unlimited Wave](https://eventstructure.com/Limited-Landscape-Unlimited-Wave) / 无限波动的有限景观
+### [Limited Landscape, Unlimited Wave](https://eventstructure.com/Limited-Landscape-Unlimited-Wave)
 
 **Year**: 2015
 
@@ -1595,10 +1551,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Materials**: 8*46' DID LCD screen, metal constructions / 8个46寸DID LCD显示器，金属结构
 
 **Size**: 410cm * 136cm * 260cm
-
-**中文描述**: 这件作品探讨了数字景观与物理装置之间的关系，利用先进的显示技术创造沉浸式体验。
-
-**Description**: This artwork explores the relationship between digital landscapes and physical installations, utilizing advanced display technology to create immersive experiences.
 
 ---
 ### [observe](https://eventstructure.com/observe)
@@ -1625,7 +1577,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: “Anomaly” (2015)—produced identically to “Karesansui” in technique and material but done in the shape of meteors—this work celebrates the classic beauty of dark imagination of biological and physical mutation that has been frequently manifested in sci-fi cinema and visual representation.
 
 ---
-### [Limited Landscape, Unlimited Floating](https://eventstructure.com/Limited-Landscape-Unlimited-Floating) / 有限的风景，无限的漂浮
+### [Limited Landscape, Unlimited Floating](https://eventstructure.com/Limited-Landscape-Unlimited-Floating)
 
 **Year**: 2015
 
@@ -1636,7 +1588,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Size**: 9 x 9 x 8cm
 
 ---
-### [Limited Landscape, Unlimited Matrix](https://eventstructure.com/Limited-Landscape-Unlimited-Matrix) / 数字打印 / 数码打印
+### [Limited Landscape, Unlimited Matrix](https://eventstructure.com/Limited-Landscape-Unlimited-Matrix)
 
 **Year**: 2015
 
@@ -1645,10 +1597,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Materials**: digital printing / 数码打印
 
 **Size**: 360cm * 130cm
-
-**中文描述**: 这件作品探讨了数字与物理景观之间的关系，利用数字打印技术创造出在有限框架内无限空间的视觉表现。
-
-**Description**: This artwork explores the relationship between digital and physical landscapes, utilizing digital printing techniques to create a visual representation of the concept of unlimited space within a limited framework.
 
 ---
 ### [Body Shadow](https://eventstructure.com/Body-Shadow) / 身影
@@ -1670,7 +1618,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 **Description**: aaajiao’s latest videos, photographs, and installations inspired by Hideki Takayasu’s 1986 book “Furakutaru” (Fractals in Physical Science [Nonlinear science: theory & application]). Over the past years, aaajiao has been researching for a series of comparative studies between the theory of fractals and Chinese philosophy (and medical science). His algorithmic methodology enables him to scan human body and track a new set of meridian systems. Combining these algorithms with art of tattoo, he transplants this internal micro-universe into the gallery space. This attempt to represent the energy sources, by outlining these ever-changing and active channels, also portrays unanticipated aspects of the personality of individuals.
 
 ---
-### [Limited Landscape, Unlimited](https://eventstructure.com/Limited-Landscape-Unlimited) / 无限的风景
+### [Limited Landscape, Unlimited](https://eventstructure.com/Limited-Landscape-Unlimited)
 
 **Year**: 2014
 
@@ -1682,10 +1630,6 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Duration**: 8‘27’‘
 
-**中文描述**: 这件作品探讨了数字时代的风景概念，利用视频装置创造沉浸式体验。
-
-**Description**: This artwork explores the concept of landscapes in a digital age, utilizing video installation to create immersive experiences.
-
 ---
 ### [Karesansui](https://eventstructure.com/Karesansui) / 枯山水
 
@@ -1695,7 +1639,7 @@ Basic operation: hold the screen, enter edit mode, select color at the top left,
 
 **Materials**: sponges, metal insert
 
-**Size**: Dimension variable
+**Size**: size variable
 
 **Video**: https://player.vimeo.com/video/102992816
 
@@ -1982,10 +1926,8 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 
 **中文描述**: 表现主义思潮经历了一整个世纪的变迁，与上海美术馆一个世纪以来的变迁一样，经由时间的洗练，历久弥新。影像抓住‘时间’这一线索，试图用一种重新构建的手法，去展现这一变化，通过对上海美术馆外立面的立体投影，采取描边、勾线、扭曲变形、表面重建、波形震荡、轴向层级展开等蒙太奇手法，将展览作品的变迁，用影像的方式重新再现。碎片化的叙述结构和对时间轴非线性整理，使时间的概念得以重构。
 
-**Description**: The expressionist trend has undergone a century of changes, just like the transformations of the Shanghai Art Museum over the past century. Through the lens of time, the video attempts to showcase this evolution using a reconstructed approach. By employing montage techniques such as outlining, distortion, surface reconstruction, waveform oscillation, and axial hierarchy expansion, it re-presents the changes in exhibition works through imagery. The fragmented narrative structure and non-linear organization of the timeline allow for a reconstruction of the concept of time.
-
 ---
-### [Text Format II](https://eventstructure.com/Text-Format-II) / 文本格式 II
+### [Text Format II](https://eventstructure.com/Text-Format-II)
 
 **Year**: 2012
 
@@ -2013,8 +1955,6 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 
 **Type**: Performance
 
-**Size**: 75 x 75 x 140 cm
-
 ---
 ### [Poor Mining I](https://eventstructure.com/Poor-Mining-I)
 
@@ -2037,7 +1977,7 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 
 **Materials**: digital printing,bracket
 
-**Size**: 75 x 75 x 140 cm
+**Size**: 200cm × 130cm
 
 ---
 ### [BDSQ III](https://eventstructure.com/BDSQ-III) / BDSQ III
@@ -2049,8 +1989,6 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 **Materials**: acrylics painting on PMMA, metal material
 
 **Size**: 180cm x 130 cm
-
-**Description**: BDSQ III is a media sculpture created by aaajiao, showcasing a blend of traditional and contemporary artistic techniques.
 
 ---
 ### [BDSQ II](https://eventstructure.com/BDSQ-II)
@@ -2065,16 +2003,14 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 
 **Duration**: 4’4”, single channel
 
-**Description**: BDSQ II is a video installation that explores the intersection of digital media and traditional art forms. The work invites viewers to engage with the themes of perception and reality through a unique visual narrative.
-
 ---
-### [BDSQ](https://eventstructure.com/BDSQ) / 北斗的拳
+### [BDSQ](https://eventstructure.com/BDSQ)
 
 **Year**: 2011
 
 **Type**: Video
 
-**Size**: Dimension variable
+**Size**: size variable
 
 **Duration**: 4'4''
 
@@ -2094,7 +2030,7 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 **Description**: datamosh for 2001.A.Space.Odessey.1968.720p.HDDVD.x264-hV.avi
 
 ---
-### [Life Mapping](https://eventstructure.com/Life-Mapping) / 水母
+### [Life Mapping](https://eventstructure.com/Life-Mapping)
 
 **Year**: 2011
 
@@ -2115,7 +2051,7 @@ The basic idea of my work is happen within this “blue” dimension. In this ar
 
 **Materials**: /
 
-**Size**: Dimension variable
+**Size**: size variable
 
 **Description**: Turritopsis Nutricula(infinite app) has to do with this mysterious natural phenomenon, which is beyond all co- gnition on human nature. The jellyfish reproduces itself asexually and its cells split continuously, from infancy to adulthood, and adulthood back to infancy. It is evidence of immortality found in nature. aaajiao transfers the jellyfish from the living into the digital form, as the examination and reflection on this phenomenon.
 
@@ -2128,8 +2064,6 @@ Turritopsis nutricula, the potentially immortal jellyfish, is a hydrozoan whose 
 
 **Type**: Installation
 
-**Size**: 75 x 75 x 140 cm
-
 **Description**: Placebo is a new series by Xu Wenkai, which consists of BDSQ, HAL, Text Format and Poor Mining. Together shown with this series are works from a different series, titled Cybernetics, made by the artist in 2009 and 2010. These works form a small documents, aiming at systematic and thorough examining the way of thinking, art making, expressing and presenting of this young and active media artist, so as to manifest his capability.
 
 In Cybernetics series, the artist tries to reconsider data, the object of information technology inquiry, and comes up with an interesting and witty presentation on data’s existence, form, and perceptibility with Cloud Data, Water Measure and Blog Archaeology. In the latest Placebo series, artist turns to the stream of data flow, which engenders new structures, as well as the visual inertia and placebo effect.
@@ -2137,7 +2071,7 @@ In Cybernetics series, the artist tries to reconsider data, the object of inform
 Therefore this exhibition seems to be made up of a biography and a prequel of this biography. Such structure facilitates our understanding of artist’s distinct trait: on one hand, unique artwork construction methods, and on the other hand, the artistic conversion of artist’s know-how and thoughts in certain fields.
 
 ---
-### [cloud.data app](https://eventstructure.com/cloud-data-app) / 云数据应用
+### [cloud.data app](https://eventstructure.com/cloud-data-app)
 
 **Year**: 2010
 
@@ -2165,7 +2099,7 @@ Therefore this exhibition seems to be made up of a biography and a prequel of th
 **Description**: First discovered in the Mediterranean in 1883, the Turritopsis Nutricula is a hydrozoan, whose Medusa (jellyfish) is effectively immortal. When threatened, the Medusa’s cells can age backwards from sexual maturity to those halcyon days of jellyfish childhood. From there, they age again, then regress again, ad infinitum. This happens through a process called transdifferentiation, in which one type of cell switches to another type. For this piece, aaajiao created an algorithmically generated swarm of these creatures. As the pixelated bloom floats by, one thinks about how the digital age confounds the linear march of time. The two poles of Turritopis‘s existence–youth and sexual maturity–find parallel in our division between the virtual world and the physical.
 
 ---
-### [Cloud.data](https://eventstructure.com/Cloud-data-1) / 云数据
+### [Cloud.data](https://eventstructure.com/Cloud-data-1)
 
 **Year**: 2010
 
@@ -2221,7 +2155,7 @@ Therefore this exhibition seems to be made up of a biography and a prequel of th
 **Description**: Collect the website data of RobotWisdom.com for ten years (1999-2008) and weigh the annual data weight.
 
 ---
-### [Faceing system](https://eventstructure.com/Faceing-system) / 面向系统
+### [Faceing system](https://eventstructure.com/Faceing-system)
 
 **Year**: 2010
 
@@ -2253,8 +2187,6 @@ Therefore this exhibition seems to be made up of a biography and a prequel of th
 
 **Type**: Performance
 
-**Size**: 75 x 75 x 140 cm
-
 ---
 ### [Cloud.data](https://eventstructure.com/Cloud-data)
 
@@ -2279,8 +2211,6 @@ Therefore this exhibition seems to be made up of a biography and a prequel of th
 
 **Type**: Installation
 
-**Size**: 75 x 75 x 140 cm
-
 **中文描述**: 使用电子秤为 Jorn Barger所建立的RobotWisdom.com的数据称重，选择RobotWisdom.com不仅是因为Jorn Barger创造了weblog一词，而是他本人除了是一名程序员之外还是 还是一位未来派艺术家和詹姆斯•乔伊斯研究者，其blog内容更私人，涉及的信息更为广泛，且blog运行至今。
 
 **Description**: Weigh the data involved in RobotWisdom.com. The choice of the site is not only because his author Jorn Barger created the word weblog, but also because he is a programmer, artist and expert at same time. His blog is more personal oriented, its contents covers a wilder field and on the run even today.
@@ -2294,7 +2224,7 @@ Weighting is to try to explore how measure standard of data represents under the
 
 **Type**: Installation
 
-**Size**: Dimension variable
+**Size**: 120×70×170
 
 **Video**: https://player.vimeo.com/video/487835050
 
@@ -2318,10 +2248,8 @@ Weighting is to try to explore how measure standard of data represents under the
 
 **Materials**: computer graphics, video editing : aaajiao
 
-**Size**: 75 x 75 x 140 cm
-
 ---
-### [CopyCode](https://eventstructure.com/CopyCode) / 复制代码
+### [CopyCode](https://eventstructure.com/CopyCode)
 
 **Year**: 2009
 
@@ -2341,8 +2269,6 @@ Weighting is to try to explore how measure standard of data represents under the
 **Type**: Website
 
 **Materials**: concept: li zhenhua,aaajiao
-
-**Size**: Dimension variable
 
 **中文描述**: 从0到1构成数码（code）世界，数字化生存早已经不是一个值得惊叹的话题，但是从0到1，再到0的过程中，也是佛教的从无到有和从有到无的过程。物质可以是不灭的能量，但是涅磐终将来临，无论是末法时代还是全球化景观，我们正在体验一个从0到1，再从1 到0的过程。
 
@@ -2409,10 +2335,8 @@ This contract will effect from (   day   month   year) signed, and validate to t
 
 **Video**: https://player.vimeo.com/video/421021196
 
-**Description**: "Patience for the man" is a performance artwork created by aaajiao, exploring themes of patience and human interaction in a digital age. The performance incorporates various elements of media art, reflecting on the relationship between technology and human experience.
-
 ---
-### [Waving Bamboo](https://eventstructure.com/Waving-Bamboo) / 摇曳的竹子
+### [Waving Bamboo](https://eventstructure.com/Waving-Bamboo)
 
 **Year**: 2008
 
@@ -2423,26 +2347,18 @@ This contract will effect from (   day   month   year) signed, and validate to t
 **Description**: Waving Bamboo is a self generated structure. A dynamic environment is created by strategically arrange the bamboos and connect them according to specific algorithm. The various spaces offer people different experience within a continuous environment. Bamboo is chosen to construct the structure due to its special material charity as well as its natural feature. Waving Bamboo reconstructs the social structure of Acorn Woodpecker according to building structure and merges the language of birds into architectures, meanwhile, connecting the language of birds with architectures by wave.
 
 ---
-### [EmbeddedProject](https://eventstructure.com/EmbeddedProject) / 嵌入式项目
+### [EmbeddedProject](https://eventstructure.com/EmbeddedProject)
 
 **Year**: 2008
 
 **Type**: Installation
-
-**Size**: Dimension variable
-
-**中文描述**: 嵌入式项目是一个互动装置，探索建筑与数字媒体的交汇。通过一系列动态视觉展示和物理结构，它挑战了人们对空间和互动的感知。
-
-**Description**: EmbeddedProject is an interactive installation that explores the intersection of architecture and digital media. It engages viewers through a series of dynamic visual displays and physical structures that challenge perceptions of space and interaction.
 
 ---
-### [SoundEmbedded](https://eventstructure.com/SoundEmbedded) / 声音嵌入
+### [SoundEmbedded](https://eventstructure.com/SoundEmbedded)
 
 **Year**: 2008
 
 **Type**: Installation
-
-**Materials**: Mixer, LED screen
 
 **Description**: Mixer Installation for Virtual City (New Power – China Contemporary Art Biennale 2008)
 
@@ -2455,8 +2371,6 @@ This contract will effect from (   day   month   year) signed, and validate to t
 
 **Video**: http://vimeo.com/1197387
 
-**Description**: Video Installation for greenpix. Concept by aaajiao, with computer graphics and video editing by aaajiao, and hardwave support by greenpix. Curated by Defne Ayas.
-
 ---
 ### [Berlin Wall sound collection project](https://eventstructure.com/Berlin-Wall-sound-collection-project)
 
@@ -2465,22 +2379,16 @@ This contract will effect from (   day   month   year) signed, and validate to t
 **Type**: Installation
 
 ---
-### [Cube.Cell](https://eventstructure.com/Cube-Cell) / 立方体.单元
+### [Cube.Cell](https://eventstructure.com/Cube-Cell)
 
 **Year**: 2007
 
 **Type**: Installation
 
-**Materials**: LED, acrylic, wood
-
 **Video**: http://vimeo.com/338658
 
-**中文描述**: 立方体.单元是一个沉浸式的混合媒体装置，探索技术与人类体验的交汇。该作品邀请观众参与数字与物理领域之间的对话。
-
-**Description**: Cube.Cell is an immersive mixed media installation that explores the intersection of technology and human experience. The work invites viewers to engage with the digital and physical realms, creating a dialogue between the two.
-
 ---
-### [RealPacman](https://eventstructure.com/RealPacman) / 真实吃豆人
+### [RealPacman](https://eventstructure.com/RealPacman)
 
 **Year**: 2007
 
@@ -2489,21 +2397,15 @@ This contract will effect from (   day   month   year) signed, and validate to t
 **Description**: Interactive Installation for e-Arts Festival Shanghai.
 
 ---
-### [Cube.data](https://eventstructure.com/Cube-data) / 立方数据
+### [Cube.data](https://eventstructure.com/Cube-data)
 
 **Year**: 2007
 
 **Type**: Sound Art
 
-**Size**: Dimension variable
-
 **Duration**: 15′00”
 
 **Video**: hhttp://vimeo.com/1197451
-
-**中文描述**: 立方数据是一个视频装置，探索数字与物理空间的交汇，利用生成算法创造动态视觉体验。
-
-**Description**: Cube.data is a video installation that explores the intersection of digital and physical spaces, utilizing generative algorithms to create a dynamic visual experience.
 
 ---
 ### [Sacpe.data](https://eventstructure.com/Sacpe-data)
@@ -2514,12 +2416,10 @@ This contract will effect from (   day   month   year) signed, and validate to t
 
 **Materials**: computer graphics, video editing : aaajiao
 
-**Size**: 75 x 75 x 140 cm
-
 **Video**: http://vimeo.com/256215
 
 ---
-### [Jelly.data](https://eventstructure.com/Jelly-data) / 果冻数据
+### [Jelly.data](https://eventstructure.com/Jelly-data)
 
 **Year**: 2007
 
