@@ -172,7 +172,7 @@ dry_run = json.loads(Path(os.environ["DRY_RUN_JSON"]).read_text(encoding="utf-8"
 workspace_root = Path(os.environ["WORKSPACE_ROOT"])
 
 assert bootstrap["status"] in {"initialized_synced", "baseline_synced"}
-assert bootstrap["settings"]["openai_model"] == "gpt-4.1", bootstrap
+assert bootstrap["settings"]["openai_model"] == "gpt-6-luna", bootstrap
 assert bootstrap["settings"]["openai_model_source"] == "default", bootstrap
 assert bootstrap["settings"]["baseline_status"] == "synced", bootstrap
 assert len(listing["pending_records"]) == 1, listing

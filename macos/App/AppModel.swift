@@ -377,17 +377,45 @@ final class AppModel: ObservableObject {
 
     var canAcceptSelectedRecord: Bool {
         guard let record = selectedRecord else { return false }
-        return !isReviewInteractionLocked && !hasOpenReviewModal && ReviewFilter.pending.matches(record) && recordAccessError(record) == nil
+        return canAccept(record)
     }
 
     var canDeleteSelectedRecord: Bool {
-        hasSelectedRecord && !isReviewInteractionLocked && !hasOpenReviewModal
+        guard let record = selectedRecord else { return false }
+        return canDelete(record)
     }
 
     var canRetrySelectedRecord: Bool {
         guard let record = selectedRecord else { return false }
+        return canRetry(record)
+    }
+
+    // The review document shows every result with its own actions. These say
+    // whether one result's action is available; an action selects the result
+    // first and then runs on the selection.
+
+    func canAccept(_ record: ProposedRecord) -> Bool {
+        !isReviewInteractionLocked && !hasOpenReviewModal && ReviewFilter.pending.matches(record) && recordAccessError(record) == nil
+    }
+
+    func canDelete(_ record: ProposedRecord) -> Bool {
+        record.status != "rejected" && !isReviewInteractionLocked && !hasOpenReviewModal
+    }
+
+    func canRetry(_ record: ProposedRecord) -> Bool {
         let retryable = record.status == "failed" || (record.status == "needs_review" && record.error_code == "openai_authentication_failed")
         return !isReviewInteractionLocked && !hasOpenReviewModal && canRunProtectedActions && retryable
+    }
+
+    func canEdit(_ record: ProposedRecord) -> Bool {
+        !isReviewInteractionLocked && !hasOpenReviewModal && ["ready_for_review", "needs_review", "accepted"].contains(record.status) && record.error_code != "openai_authentication_failed"
+    }
+
+    /// Selects a result in the review document. A result hidden by the search
+    /// or the filter cannot be selected.
+    func selectRecord(_ record: ProposedRecord) {
+        guard filteredCurrentRecords.contains(where: { $0.id == record.id }) else { return }
+        selectedRecordID = record.id
     }
 
     var canCancelCurrentImport: Bool {
@@ -401,7 +429,7 @@ final class AppModel: ObservableObject {
 
     var canEditSelectedRecord: Bool {
         guard let record = selectedRecord else { return false }
-        return !isReviewInteractionLocked && !hasOpenReviewModal && ["ready_for_review", "needs_review", "accepted"].contains(record.status) && record.error_code != "openai_authentication_failed"
+        return canEdit(record)
     }
 
     var canSaveRecordEdits: Bool {

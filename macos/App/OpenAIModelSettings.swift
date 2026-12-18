@@ -1,18 +1,18 @@
 import Foundation
 
 enum OpenAIModelPreset: String, CaseIterable, Identifiable {
-    case gpt41 = "gpt-4.1"
+    case gpt6Luna = "gpt-6-luna"
     case gpt54Mini = "gpt-5.4-mini"
     case custom = "custom"
 
-    static let defaultPreset: Self = .gpt41
+    static let defaultPreset: Self = .gpt6Luna
 
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .gpt41:
-            return "gpt-4.1"
+        case .gpt6Luna:
+            return "gpt-6-luna"
         case .gpt54Mini:
             return "gpt-5.4-mini"
         case .custom:
@@ -22,7 +22,7 @@ enum OpenAIModelPreset: String, CaseIterable, Identifiable {
 
     var modelName: String {
         switch self {
-        case .gpt41, .gpt54Mini:
+        case .gpt6Luna, .gpt54Mini:
             return rawValue
         case .custom:
             return ""
@@ -33,7 +33,7 @@ enum OpenAIModelPreset: String, CaseIterable, Identifiable {
         switch self {
         case .custom:
             return "custom"
-        case .gpt41, .gpt54Mini:
+        case .gpt6Luna, .gpt54Mini:
             return "preset"
         }
     }
@@ -47,7 +47,7 @@ struct OpenAIModelSelection: Equatable {
         switch preset {
         case .custom:
             return customModel.trimmingCharacters(in: .whitespacesAndNewlines)
-        case .gpt41, .gpt54Mini:
+        case .gpt6Luna, .gpt54Mini:
             return preset.modelName
         }
     }
@@ -68,9 +68,14 @@ enum OpenAIModelSettingsStore {
     static func load(defaults: UserDefaults = .standard) -> OpenAIModelSelection {
         let rawPreset = defaults.string(forKey: presetKey) ?? OpenAIModelPreset.defaultPreset.rawValue
         let preset: OpenAIModelPreset
-        if rawPreset == "gpt-5.1" {
+        switch rawPreset {
+        case "gpt-5.1":
             preset = .gpt54Mini
-        } else {
+        case "gpt-4.1":
+            // OpenAI shuts gpt-4.1 down in the API on 2027-01-14 and names
+            // gpt-6-luna as its replacement.
+            preset = .gpt6Luna
+        default:
             preset = OpenAIModelPreset(rawValue: rawPreset) ?? .defaultPreset
         }
         let customModel = defaults.string(forKey: customModelKey) ?? ""

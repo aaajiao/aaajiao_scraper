@@ -56,6 +56,7 @@ struct AaajiaoImporterApp: App {
             ContentView()
                 .environmentObject(model)
         }
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 780)
         .windowResizability(.contentMinSize)
         .commands {
@@ -73,6 +74,7 @@ struct AaajiaoImporterApp: App {
             SettingsView()
                 .environmentObject(model)
         }
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
     }
 }

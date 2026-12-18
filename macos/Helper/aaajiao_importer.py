@@ -28,7 +28,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 APP_NAME = "AaajiaoImporter"
 DEFAULT_REPO_ROOT = Path("/Users/aaajiao/Documents/aaajiao_scraper")
-DEFAULT_OPENAI_MODEL = "gpt-4.1"
+# OpenAI shuts gpt-4.1 down in the API on 2027-01-14; gpt-6-luna is its named
+# replacement. Keep equal to OpenAIModelPreset.defaultPreset in the app.
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
 REPO_WORKS = "aaajiao_works.json"
 REPO_PORTFOLIO = "aaajiao_portfolio.md"
 TARGET_FILES = (REPO_WORKS, REPO_PORTFOLIO)
@@ -1610,6 +1612,20 @@ def _preflight_openai_access() -> None:
         raise OpenAIServiceError(OPENAI_PREFLIGHT_FAILED)
 
 
+def _reasoning_effort(model: str) -> Optional[str]:
+    """The reasoning effort to request, or None to leave the model's default.
+
+    gpt-6-luna reasons at "medium" unless told otherwise, which makes every
+    check slower and dearer than with gpt-4.1, the model it replaces, and eats
+    into the per-call timeout. The check copies values from the page and needs
+    no reasoning, so it asks for "none", as OpenAI suggests when moving from
+    GPT-4.x. Other models keep their default: some accept no "none".
+    """
+    if model == "gpt-6-luna" or model.startswith("gpt-6-luna-"):
+        return "none"
+    return None
+
+
 def _post_openai_validation(
     *,
     api_key: str,
@@ -1617,20 +1633,24 @@ def _post_openai_validation(
     payload: Dict[str, Any],
     response_format: Dict[str, Any],
 ) -> requests.Response:
+    body: Dict[str, Any] = {
+        "model": model,
+        "response_format": response_format,
+        "messages": [
+            {"role": "system", "content": AI_VALIDATION_PROMPT},
+            {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
+        ],
+    }
+    effort = _reasoning_effort(model)
+    if effort:
+        body["reasoning_effort"] = effort
     return _openai_session().post(
         "https://api.openai.com/v1/chat/completions",
         headers={
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         },
-        json={
-            "model": model,
-            "response_format": response_format,
-            "messages": [
-                {"role": "system", "content": AI_VALIDATION_PROMPT},
-                {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
-            ],
-        },
+        json=body,
         timeout=(AI_VALIDATION_CONNECT_TIMEOUT, AI_VALIDATION_TIMEOUT),
     )
 

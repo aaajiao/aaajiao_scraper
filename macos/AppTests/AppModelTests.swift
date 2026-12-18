@@ -799,7 +799,7 @@ private func waitForModel(_ condition: () -> Bool) async throws {
 
 @MainActor
 private func makeTestModel(_ helper: ModelTestHelper, terminateApplication: @escaping @MainActor () -> Void = { preconditionFailure("Unexpected app termination") }) -> AppModel {
-    let selection = OpenAIModelSelection(preset: .gpt41, customModel: "")
+    let selection = OpenAIModelSelection(preset: .gpt6Luna, customModel: "")
     let preferences = AppModelPreferences(
         loadKey: { .found("offline-test-key") },
         saveKey: { _ in throw AppTestFailure(message: "Unexpected preferences write") },
@@ -847,7 +847,7 @@ private func modelPreview(willPush: Bool) -> ApplyPreview {
 
 private func cachedBaselineSettings(error: String? = "GitHub could not be reached") -> AppSettings {
     AppSettings(workspace_path: "/offline-test/workspace", repo_path: "/offline-test/repo", has_openai_key: true,
-                openai_model: "gpt-4.1", openai_model_source: "preset", workspace_status: "ready",
+                openai_model: "gpt-6-luna", openai_model_source: "preset", workspace_status: "ready",
                 workspace_seed_version: nil, bundle_seed_version: nil, baseline_status: "cached_fallback",
                 baseline_source_url: "https://github.com/aaajiao/aaajiao_scraper.git", baseline_branch: "main",
                 baseline_commit: "published-169-commit", baseline_updated_at: "2026-09-07T11:52:06Z", baseline_error: error)
@@ -999,7 +999,7 @@ private final class ModelTestHelper: ImporterHelper {
 @MainActor
 private final class ModelTestPreferences {
     var key = "offline-test-key"
-    var selection = OpenAIModelSelection(preset: .gpt41, customModel: "")
+    var selection = OpenAIModelSelection(preset: .gpt6Luna, customModel: "")
 
     var dependencies: AppModelPreferences {
         AppModelPreferences(
