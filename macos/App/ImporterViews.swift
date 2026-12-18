@@ -260,7 +260,7 @@ private struct ImportLine: View {
                         .foregroundStyle(SiteStyle.primary)
                         .overlay(alignment: .leading) {
                             if model.manualURL.isEmpty {
-                                Text("https://eventstructure.com/…")
+                                Text(verbatim: "https://eventstructure.com/…")
                                     .foregroundStyle(SiteStyle.tertiary)
                                     .allowsHitTesting(false)
                                     .accessibilityHidden(true)
@@ -274,7 +274,7 @@ private struct ImportLine: View {
                 }
                 .font(SiteStyle.mono(13))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 10)
+                .padding(.vertical, 6)
                 .background(SiteStyle.code)
                 .overlay(RoundedRectangle(cornerRadius: 2).stroke(SiteStyle.rule, lineWidth: 1))
 
@@ -497,17 +497,17 @@ private struct ContentsEntry: View {
 
 /// The workspace's recent runs, newest first, set like the site's year index:
 /// each run's number with its number of results raised beside it. The run on
-/// screen is blue; a click opens another.
+/// screen is underlined, as the selected title is; a click opens another.
 private struct RunsLine: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Text("runs")
+            (Text("runs") + siteSuperscript(nil))
                 .font(SiteStyle.mono(12.8))
                 .foregroundStyle(SiteStyle.tertiary)
                 .frame(width: 116, alignment: .leading)
-            FlowLayout(spacing: 20, lineSpacing: 8) {
+            FlowLayout(spacing: 24, lineSpacing: 8) {
                 ForEach(model.availableBatches) { batch in
                     RunLink(batch: batch, isCurrent: batch.id == model.currentBatchID) {
                         model.selectBatch(id: batch.id)
@@ -530,9 +530,9 @@ private struct RunLink: View {
 
     var body: some View {
         Button(action: action) {
-            (Text("\(batch.id)").underline(isHovered && !isCurrent, color: SiteStyle.primary) + siteSuperscript("\(batch.total_records)"))
+            (Text("\(batch.id)").underline(isHovered || isCurrent, color: SiteStyle.primary) + siteSuperscript("\(batch.total_records)"))
                 .font(SiteStyle.mono(12.8))
-                .foregroundStyle(isCurrent ? SiteStyle.accent : SiteStyle.primary)
+                .foregroundStyle(SiteStyle.primary)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
@@ -1039,8 +1039,9 @@ private struct EntryChanges: View {
 }
 
 /// An image list's changes, one line per image: the images taken out, the
-/// images put in, and how many stay. A long URL is shortened in its middle,
-/// so each line is one image.
+/// images put in, and how many stay. A long URL is shortened at its start,
+/// where every image's address is the same, so each line is one image and
+/// its file name shows.
 private struct ListChanges: View {
     let old: String
     let new: String
@@ -1097,7 +1098,7 @@ private struct DiffLine: View {
                 if isEmpty {
                     Text("(empty)").font(SiteStyle.mono(12)).foregroundStyle(SiteStyle.tertiary)
                 } else if isSingleLine {
-                    Text(text).font(SiteStyle.mono(12)).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
+                    Text(text).font(SiteStyle.mono(12)).lineLimit(1).truncationMode(.head).textSelection(.enabled)
                 } else {
                     Text(text).font(SiteStyle.text(14)).lineSpacing(3).textSelection(.enabled)
                 }
@@ -1108,7 +1109,7 @@ private struct DiffLine: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(isAdded ? SiteStyle.paperRaised : SiteStyle.code)
-        .frame(maxWidth: 640, alignment: .leading)
+        .frame(maxWidth: 560 + 26, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(isAdded ? "Proposed" : "Published")
     }
@@ -1253,7 +1254,7 @@ struct RecordEditorSheet: View {
                     .foregroundStyle(SiteStyle.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
+            .padding(28)
             SiteRule()
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
@@ -1289,8 +1290,9 @@ struct RecordEditorSheet: View {
                         }
                     }
                 }
-                .padding(24)
+                .padding(28)
             }
+            .scrollIndicators(.visible)
             .disabled(model.isBusy)
             SiteRule()
             HStack(spacing: 12) {
@@ -1310,7 +1312,7 @@ struct RecordEditorSheet: View {
                     .disabled(!model.canSaveRecordEdits)
                     .keyboardShortcut("s", modifiers: .command)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 28)
             .padding(.vertical, 18)
         }
         .frame(width: 640, height: 680)
@@ -1437,7 +1439,7 @@ struct ApplyReviewSheet: View {
     }
 
     private func fileNames(_ preview: ApplyPreview) -> [String] {
-        preview.target_files.map { URL(fileURLWithPath: $0).lastPathComponent }
+        preview.target_files.map { URL(fileURLWithPath: $0).lastPathComponent.trimmingCharacters(in: .whitespaces) }
     }
 
     private func detail(for record: ProposedRecord) -> String {
@@ -1589,7 +1591,7 @@ struct SettingsView: View {
             .padding(.vertical, 18)
             .disabled(model.isBusy || model.isShowingRecordEditor)
         }
-        .frame(width: 560, height: 560)
+        .frame(width: 560, height: 500)
         .background(SiteStyle.paper.ignoresSafeArea())
         .foregroundStyle(SiteStyle.primary)
         .tint(SiteStyle.accent)

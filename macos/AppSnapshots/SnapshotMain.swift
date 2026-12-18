@@ -166,7 +166,7 @@ struct ImporterSnapshots {
         shot.render("diff-full", width: window.width, height: 3600) {
             ContentView(mode: .diff).environmentObject(model)
         }
-        shot.render("json-full", width: window.width, height: 4200) {
+        shot.render("json-full", width: window.width, height: 3100) {
             ContentView(mode: .json).environmentObject(model)
         }
         shot.render("compact", width: 900, height: 620) {
