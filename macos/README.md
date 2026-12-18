@@ -108,7 +108,9 @@ The app exposes `gpt-6-luna` and `gpt-5.4-mini` as built-in model presets, with 
 the default since 0.5.0: OpenAI shuts `gpt-4.1`, the earlier default, down in the API on
 2027-01-14 and names `gpt-6-luna` as its replacement. A custom model name can still be
 entered in Settings. Local preferences saved with `gpt-4.1` are migrated to `gpt-6-luna`, and
-those saved with the retired `gpt-5.1` preset to `gpt-5.4-mini`, when loaded.
+those saved with the retired `gpt-5.1` preset to `gpt-5.4-mini`, when loaded. `gpt-6-luna`
+reasons at `medium` by default; the helper asks it for `reasoning_effort: none`, since the
+check copies values from the page, and leaves every other model at its default.
 
 The app version is read from the bundle `Info.plist` and shown in both Settings and the menu
 bar menu, so release builds should bump `CFBundleShortVersionString` and `CFBundleVersion`

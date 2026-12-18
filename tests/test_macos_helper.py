@@ -2242,6 +2242,33 @@ def test_openai_response_codes_distinguish_auth_permission_and_other_failures(mo
     assert len(session.calls) == 1
 
 
+@pytest.mark.parametrize("model,effort", [
+    ("gpt-6-luna", "none"),
+    ("gpt-6-luna-2026-11-12", "none"),
+    ("gpt-5.4-mini", None),
+    ("gpt-6-lunar-custom", None),
+])
+def test_openai_validation_turns_reasoning_off_only_for_gpt_6_luna(monkeypatch, model, effort):
+    helper = _load_helper_module()
+    monkeypatch.setenv("OPENAI_API_KEY", "synthetic-review-key")
+    monkeypatch.setenv("OPENAI_MODEL", model)
+    session = _OpenAIHTTPFixture(None, _make_response(500, b'{}'))
+    monkeypatch.setattr(helper, "_OPENAI_HTTP_SESSION", session)
+
+    helper._call_openai_validation("https://eventstructure.com/test-work", {"title": "Test Work"}, {})
+
+    body = session.calls[0][2]["json"]
+    assert body["model"] == model
+    assert body.get("reasoning_effort") == effort
+
+
+def test_default_model_is_gpt_6_luna(monkeypatch):
+    helper = _load_helper_module()
+    monkeypatch.delenv("OPENAI_MODEL", raising=False)
+    assert helper.DEFAULT_OPENAI_MODEL == "gpt-6-luna"
+    assert helper._openai_model() == "gpt-6-luna"
+
+
 def test_openai_preflight_and_validation_reuse_session_with_separate_short_connect_timeout(monkeypatch):
     helper = _load_helper_module()
     monkeypatch.setenv("OPENAI_API_KEY", "synthetic-review-key")

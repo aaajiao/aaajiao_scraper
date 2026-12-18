@@ -29,7 +29,7 @@ else
   echo "OPENAI_API_KEY set: checking the live AI validation path."
 fi
 
-OPENAI_MODEL="${OPENAI_MODEL:-gpt-4.1}"
+OPENAI_MODEL="${OPENAI_MODEL:-gpt-6-luna}"
 
 TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aaajiao_live_import.XXXXXX")"
 WORKSPACE_ROOT="${TMP_ROOT}/workspace"
