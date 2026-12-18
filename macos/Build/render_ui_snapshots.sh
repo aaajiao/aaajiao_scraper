@@ -4,7 +4,8 @@
 # line, settings, the publish sheet, the editor and an empty run.
 #
 # Usage: ./macos/Build/render_ui_snapshots.sh [output directory] [scale]
-# Default output: macos/.build/ui-snapshots, scale 2.
+# Default output: macos/.build/ui-snapshots, scale 2. The app's Info.plist is
+# embedded in the tool, so Settings shows the app's version.
 set -euo pipefail
 setopt null_glob
 
@@ -37,6 +38,7 @@ xcrun swiftc \
   -framework AppKit \
   -framework Security \
   "${SOURCE_FILES[@]}" \
+  -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __info_plist -Xlinker "${MACOS_DIR}/App/Info.plist" \
   -o "${BUILD_DIR}/ImporterSnapshots"
 
 "${BUILD_DIR}/ImporterSnapshots" "${MACOS_DIR}/AppPreviews/fixtures.json" "${MACOS_DIR}/Fonts" "${OUTPUT_DIR}" "${SCALE}"

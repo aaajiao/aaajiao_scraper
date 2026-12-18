@@ -105,7 +105,7 @@ final class PreviewHelper: ImporterHelper {
         }
     }
 
-    private func settings(model: String = "gpt-4.1", source: String = "default", hasKey: Bool = true) -> AppSettings {
+    private func settings(model: String = "gpt-6-luna", source: String = "default", hasKey: Bool = true) -> AppSettings {
         AppSettings(
             workspace_path: "/Preview/in-memory-workspace",
             repo_path: "/Preview/no-git-repository",

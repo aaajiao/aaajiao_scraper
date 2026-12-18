@@ -28,7 +28,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 APP_NAME = "AaajiaoImporter"
 DEFAULT_REPO_ROOT = Path("/Users/aaajiao/Documents/aaajiao_scraper")
-DEFAULT_OPENAI_MODEL = "gpt-4.1"
+# OpenAI shuts gpt-4.1 down in the API on 2027-01-14; gpt-6-luna is its named
+# replacement. Keep equal to OpenAIModelPreset.defaultPreset in the app.
+DEFAULT_OPENAI_MODEL = "gpt-6-luna"
 REPO_WORKS = "aaajiao_works.json"
 REPO_PORTFOLIO = "aaajiao_portfolio.md"
 TARGET_FILES = (REPO_WORKS, REPO_PORTFOLIO)
