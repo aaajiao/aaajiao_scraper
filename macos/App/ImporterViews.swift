@@ -273,7 +273,6 @@ private struct ImportLine: View {
                         .accessibilityLabel("Work page URL")
                 }
                 .font(SiteStyle.mono(12.5))
-                .tracking(0.25)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 5)
                 .background(SiteStyle.code)
@@ -1575,6 +1574,13 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollIndicators(.visible)
+            .overlay(alignment: .bottom) {
+                // macOS hides overlay scroll bars until a scroll; when a new
+                // key's messages push About below the rule, the fade says so.
+                LinearGradient(colors: [SiteStyle.paper.opacity(0), SiteStyle.paper], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 16)
+                    .allowsHitTesting(false)
+            }
             .disabled(model.isBusy || model.isShowingRecordEditor)
             SiteRule()
             if !model.settingsStatusMessage.isEmpty && model.settingsStatusMessage != model.keyValidationMessage {
