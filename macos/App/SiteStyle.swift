@@ -9,15 +9,19 @@ import SwiftUI
 ///
 /// The fonts are bundled in `Contents/Resources/Fonts` and registered through
 /// `ATSApplicationFontsPath`. Without them, SwiftUI falls back to the system font.
+///
+/// Sizes are fixed because the site's are fractional: `Font.custom(_:size:)`
+/// scales with the body style and sets text at whole points (13.5 as 14), so a
+/// line measured for 13.5 would wrap early.
 enum SiteStyle {
     /// DM Mono, the site's display face.
     static func mono(_ size: CGFloat, medium: Bool = false) -> Font {
-        .custom(medium ? "DMMono-Medium" : "DMMono-Regular", size: size)
+        .custom(medium ? "DMMono-Medium" : "DMMono-Regular", fixedSize: size)
     }
 
     /// IBM Plex Sans, the site's text face.
     static func text(_ size: CGFloat, medium: Bool = false) -> Font {
-        .custom(medium ? "IBMPlexSans-Medm" : "IBMPlexSans", size: size)
+        .custom(medium ? "IBMPlexSans-Medm" : "IBMPlexSans", fixedSize: size)
     }
 
     static let paper = dynamic(light: 0xF5F3EE, dark: 0x0E0E0E)
@@ -111,7 +115,7 @@ private struct SiteButtonBody: View {
                 RoundedRectangle(cornerRadius: 3)
                     .fill(kind != .quiet && (configuration.isPressed || (isHovered && isEnabled)) ? SiteStyle.code : Color.clear)
             )
-            .overlay(RoundedRectangle(cornerRadius: 3).stroke(border, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(border, lineWidth: 1))
             .opacity(isEnabled ? 1 : 0.4)
             .contentShape(Rectangle())
             .onHover { isHovered = $0 }
@@ -189,7 +193,7 @@ struct SiteTab: View {
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 2).fill(isActive ? SiteStyle.code : Color.clear))
-                .overlay(RoundedRectangle(cornerRadius: 2).stroke(isActive ? SiteStyle.rule : Color.clear, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(isActive ? SiteStyle.rule : Color.clear, lineWidth: 1))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -257,7 +261,7 @@ extension View {
     func siteCodeBlock(padding: CGFloat = 14) -> some View {
         self.padding(padding)
             .background(SiteStyle.code)
-            .overlay(Rectangle().stroke(SiteStyle.rule, lineWidth: 1))
+            .overlay(Rectangle().strokeBorder(SiteStyle.rule, lineWidth: 1))
     }
 }
 

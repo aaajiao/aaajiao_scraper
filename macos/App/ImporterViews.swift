@@ -272,11 +272,11 @@ private struct ImportLine: View {
                         .onExitCommand { cancel() }
                         .accessibilityLabel("Work page URL")
                 }
-                .font(SiteStyle.mono(13))
+                .font(SiteStyle.mono(12.5))
                 .padding(.horizontal, 14)
-                .padding(.vertical, 6)
+                .padding(.vertical, 5)
                 .background(SiteStyle.code)
-                .overlay(RoundedRectangle(cornerRadius: 2).stroke(SiteStyle.rule, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(SiteStyle.rule, lineWidth: 1))
 
                 Button(model.isImportingURL ? "stop" : "cancel") { cancel() }
                     .buttonStyle(SiteButtonStyle(kind: .quiet))
@@ -698,7 +698,7 @@ private struct EmptyRun: View {
         if isImporting { return "Each work appears here when the import finishes." }
         if hasNoUpdates { return "No new or changed work needs review. You can still import a single page." }
         if let publication = model.lastPublication { return "\(publication.changesDescription). \(publication.nextStep)" }
-        return "Import from eventstructure.com, review here, and publish to GitHub when the works read right."
+        return "Import from eventstructure.com, review here, then publish to GitHub."
     }
 }
 
@@ -961,7 +961,7 @@ private struct EntryImages: View {
                                     DownsampledImage(url: url, maxPixelSize: 400, contentMode: .fill)
                                         .frame(width: 150, height: 104)
                                         .clipped()
-                                        .overlay(Rectangle().stroke(SiteStyle.rule, lineWidth: 1))
+                                        .overlay(Rectangle().strokeBorder(SiteStyle.rule, lineWidth: 1))
                                 }
                                 .buttonStyle(.plain)
                                 .help("Open image \(index + 1) at full size")
@@ -1270,7 +1270,7 @@ struct RecordEditorSheet: View {
                                     .frame(minHeight: field.rawValue.hasPrefix("description") ? 120 : 70)
                                     .padding(6)
                                     .background(SiteStyle.paperRaised)
-                                    .overlay(Rectangle().stroke(SiteStyle.rule, lineWidth: 1))
+                                    .overlay(Rectangle().strokeBorder(SiteStyle.rule, lineWidth: 1))
                                     .accessibilityLabel(field.label)
                             } else {
                                 TextField("", text: binding(for: field))
@@ -1279,7 +1279,7 @@ struct RecordEditorSheet: View {
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 6)
                                     .background(SiteStyle.paperRaised)
-                                    .overlay(Rectangle().stroke(SiteStyle.rule, lineWidth: 1))
+                                    .overlay(Rectangle().strokeBorder(SiteStyle.rule, lineWidth: 1))
                                     .accessibilityLabel(field.label)
                             }
                             if isImageField(field) {
@@ -1293,6 +1293,13 @@ struct RecordEditorSheet: View {
                 .padding(28)
             }
             .scrollIndicators(.visible)
+            .overlay(alignment: .bottom) {
+                // More fields follow below the first screen: the last visible
+                // one fades into the paper instead of ending at the rule.
+                LinearGradient(colors: [SiteStyle.paper.opacity(0), SiteStyle.paper], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 36)
+                    .allowsHitTesting(false)
+            }
             .disabled(model.isBusy)
             SiteRule()
             HStack(spacing: 12) {
@@ -1591,7 +1598,7 @@ struct SettingsView: View {
             .padding(.vertical, 18)
             .disabled(model.isBusy || model.isShowingRecordEditor)
         }
-        .frame(width: 560, height: 500)
+        .frame(width: 560, height: 560)
         .background(SiteStyle.paper.ignoresSafeArea())
         .foregroundStyle(SiteStyle.primary)
         .tint(SiteStyle.accent)

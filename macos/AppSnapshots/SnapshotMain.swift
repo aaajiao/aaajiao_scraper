@@ -160,13 +160,16 @@ struct ImporterSnapshots {
                 ContentView().environmentObject(model)
             }
         }
-        shot.render("diff", width: window.width, height: window.height) {
-            ContentView(mode: .diff).environmentObject(model)
+        for dark in [false, true] {
+            let suffix = dark ? "-dark" : ""
+            shot.render("diff\(suffix)", width: window.width, height: window.height, dark: dark) {
+                ContentView(mode: .diff).environmentObject(model)
+            }
+            shot.render("json\(suffix)", width: window.width, height: window.height, dark: dark) {
+                ContentView(mode: .json).environmentObject(model)
+            }
         }
-        shot.render("json", width: window.width, height: window.height) {
-            ContentView(mode: .json).environmentObject(model)
-        }
-        shot.render("run-full", width: window.width, height: 5200, wait: 4) {
+        shot.render("run-full", width: window.width, height: 2700, wait: 4) {
             ContentView().environmentObject(model)
         }
         shot.render("diff-full", width: window.width, height: 3600) {
