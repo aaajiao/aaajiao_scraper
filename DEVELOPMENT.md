@@ -68,6 +68,25 @@ retains the verified application-library versions, including NumPy 2.4.3, pandas
 pydantic-core 2.46.5 replace versions that blocked the original migration. Ruff,
 Black, MyPy, and their required tooling dependencies were updated for Python 3.15.
 
+### Security alerts
+
+GitHub reads `requirements/python315.in` and `macos/Build/wheelhouse_requirements.txt`
+for Dependabot alerts; it does not open pull requests for them, because it cannot
+regenerate the hash lock. Fix an alert by raising the pin in `python315.in`, then
+`./tools/lock_python.sh`. `lock_python.sh` only needs uv 0.13.7 (`UV_BIN` may point
+to a copy outside the checkout) and resolves for 3.15.2 without that interpreter. If
+the package is also in `wheelhouse_requirements.txt`, raise it there and replace its
+wheel in `macos/Vendor/wheelhouse/`. A pure-Python wheel can be swapped alone, and its
+SHA-256 must match the one in `python315.lock`. A native wheel needs
+`refresh_wheelhouse.sh` on the Mac. Then bump the app's build in `Info.plist`.
+
+In December 2026 this moved Streamlit from 1.55.0 to 1.68.0. That is the first release
+that accepts Pillow 13, and it serves the page with Starlette and Uvicorn: Tornado,
+GitPython, gitdb, smmap, Blinker, cachetools, Tenacity and toml are no longer
+dependencies. Soup Sieve 4 changed how `template` and `iframe` contents and `:has()`
+match. The scraper's selectors are plain classes and ids, and all 170 saved work
+pages parse the same with 2.8.3 and 4.1.5.
+
 ## Verification
 
 ```bash

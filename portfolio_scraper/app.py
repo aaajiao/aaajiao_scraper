@@ -230,7 +230,7 @@ if st.button(
     "🚀 开始抓取",
     disabled=st.session_state.running,
     type="primary",
-    use_container_width=True
+    width="stretch"
 ):
     st.session_state.running = True
     st.session_state.logs = []
@@ -283,7 +283,7 @@ with col_dl1:
                 data=f,
                 file_name="aaajiao_works.json",
                 mime="application/json",
-                use_container_width=True
+                width="stretch"
             )
     except FileNotFoundError:
         st.info("JSON 文件尚未生成")
@@ -296,7 +296,7 @@ with col_dl2:
                 data=f,
                 file_name="aaajiao_portfolio.md",
                 mime="text/markdown",
-                use_container_width=True
+                width="stretch"
             )
     except FileNotFoundError:
         st.info("Markdown 文件尚未生成")
@@ -387,7 +387,7 @@ with st.expander("📋 数据预览", expanded=bool(works)):
             # 过滤并重命名列为中文显示
             display_df = filtered_df[selected_cols].copy()
             display_df.columns = [all_columns.get(c, c) for c in selected_cols]
-            st.dataframe(display_df.head(100), use_container_width=True)
+            st.dataframe(display_df.head(100), width="stretch")
             st.caption(f"显示 {min(100, len(filtered_df))}/{len(filtered_df)} 个作品（共 {len(works)} 个）")
         else:
             st.warning("请至少选择一列")
