@@ -273,6 +273,7 @@ private struct ImportLine: View {
                         .accessibilityLabel("Work page URL")
                 }
                 .font(SiteStyle.mono(12.5))
+                .tracking(0.25)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 5)
                 .background(SiteStyle.code)
@@ -1109,6 +1110,10 @@ private struct DiffLine: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 6)
         .background(isAdded ? SiteStyle.paperRaised : SiteStyle.code)
+        .overlay(alignment: .leading) {
+            // In dark mode the two fills are close; the rule tells them apart.
+            Rectangle().fill(isAdded ? SiteStyle.accent : SiteStyle.rule).frame(width: 2)
+        }
         .frame(maxWidth: 560 + 26, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(isAdded ? "Proposed" : "Published")
@@ -1297,7 +1302,7 @@ struct RecordEditorSheet: View {
                 // More fields follow below the first screen: the last visible
                 // one fades into the paper instead of ending at the rule.
                 LinearGradient(colors: [SiteStyle.paper.opacity(0), SiteStyle.paper], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 36)
+                    .frame(height: 16)
                     .allowsHitTesting(false)
             }
             .disabled(model.isBusy)
@@ -1569,6 +1574,7 @@ struct SettingsView: View {
                 .padding(28)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .scrollIndicators(.visible)
             .disabled(model.isBusy || model.isShowingRecordEditor)
             SiteRule()
             if !model.settingsStatusMessage.isEmpty && model.settingsStatusMessage != model.keyValidationMessage {
