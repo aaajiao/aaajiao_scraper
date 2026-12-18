@@ -10,7 +10,11 @@ private let focusReviewSearchNotification = Notification.Name("AaajiaoImporter.F
 /// actions. No sidebar, toolbar or icons: everything is text on the paper tone.
 struct ContentView: View {
     @EnvironmentObject private var model: AppModel
-    @State private var mode = ReviewDocumentMode.md
+    @State private var mode: ReviewDocumentMode
+
+    init(mode: ReviewDocumentMode = .md) {
+        _mode = State(initialValue: mode)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1114,7 +1118,7 @@ private func markedText(_ changes: [TextChange], color: Color) -> AttributedStri
 
 /// Correcting a result's fields, on the paper tone: the site's labels over
 /// plain fields, save at the bottom right.
-private struct RecordEditorSheet: View {
+struct RecordEditorSheet: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
@@ -1225,7 +1229,7 @@ private struct RecordEditorSheet: View {
 
 /// Publishing, written as a commit: how many works go to which repository and
 /// branch, each work marked `+` new or `~` changed, and the files it writes.
-private struct ApplyReviewSheet: View {
+struct ApplyReviewSheet: View {
     @EnvironmentObject private var model: AppModel
 
     var body: some View {
