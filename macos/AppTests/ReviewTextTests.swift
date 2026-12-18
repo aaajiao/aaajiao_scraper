@@ -129,10 +129,95 @@ func reviewTextTests() -> [AppTest] {
             try expectNil(record.page_check, "Older helpers send no notes")
             try expectNil(record.pageCheckNote(for: .size), "No note")
         }),
+        ("contents group results by status in the run's order", {
+            let records = [
+                statusRecord(1, "accepted"), statusRecord(2, "needs_review"), statusRecord(3, "failed"),
+                statusRecord(4, "ready_for_review"), statusRecord(5, "rejected"),
+            ]
+            let groups = reviewContents(records)
+            try expectEqual(groups.map(\.title), ["to review", "accepted", "failed"], "Groups in review order")
+            try expectEqual(groups.map { $0.records.map(\.id) }, [[2, 4], [1], [3]], "Run order inside a group; rejected left out")
+            try expectEqual(reviewContents([statusRecord(1, "accepted")]).map(\.title), ["accepted"], "Empty groups left out")
+            try expectEqual(ReviewFilter.allCases.map(\.word), ["all", "review", "accepted", "failed"], "Filter words")
+            try expectEqual(reviewStatusWord("needs_review"), "to review", "Status word")
+        }),
+        ("an update lists and marks only what it changes", {
+            let record = updateRecord(
+                baseline: ["title": "Windows Gravestone", "title_cn": "视窗碑林", "year": "2016", "materials": "metal structure with UV print",
+                           "size": "", "duration": "00:04:30", "images": "a\nb", "high_res_images": "a\nb"],
+                fields: ["title": "Windows Gravestone", "title_cn": "视窗碑林", "year": "2016", "materials": "Metal structure, UV print",
+                         "size": "Dimensions variable", "duration": "", "images": "a\nb\nc", "high_res_images": "a\nb\nc"]
+            )
+            try expectEqual(record.changedFields, [.materials, .size, .duration, .images], "Changed fields, the identical full-resolution list once")
+            try expectEqual(record.reviewKind, "changed", "Kind")
+            try expectEqual(record.contentsMark, "4", "Contents mark counts the changed fields")
+            let paragraphs = record.reviewParagraphs
+            try expectEqual(paragraphs.map(\.label), ["Year", "Materials", "Size", "Duration", "URL"], "Set, emptied and linked fields in the site's order")
+            try expectEqual(paragraphs[0].changes, [TextChange(kind: .same, text: "2016")], "An unchanged field is one plain run")
+            try expectEqual(paragraphs[1].proposedText, "Metal structure, UV print", "Proposed text without removed words")
+            try expectEqual(paragraphs[3].changes, [TextChange(kind: .removed, text: "00:04:30")], "An emptied field shows what goes")
+            try expect(paragraphs[4].isLink, "The work's URL is a link")
+            try expectEqual(record.reviewTitleChanges, [TextChange(kind: .same, text: "Windows Gravestone / 视窗碑林")], "Unchanged title")
+        }),
+        ("a new work and an update without published values show plain text", {
+            var fields = ["title": "gumdrop", "title_cn": "橡皮软糖", "year": "2017-2019"]
+            let fresh = reviewRecord(fields: fields)
+            try expectEqual(fresh.reviewKind, "new", "New work")
+            try expectEqual(fresh.contentsMark, "new", "New mark")
+            try expectEqual(fresh.reviewParagraphs.first?.changes, [TextChange(kind: .same, text: "2017-2019")], "No marks on a new work")
+            fields["title"] = "gumdrop 2"
+            let blind = updateRecord(baseline: ["title": "gumdrop"], fields: fields, baselineAvailable: false)
+            try expectEqual(blind.reviewKind, "update", "Update without published values")
+            try expectNil(blind.contentsMark, "No count without published values")
+            try expectEqual(blind.reviewTitleChanges, [TextChange(kind: .same, text: "gumdrop 2 / 橡皮软糖")], "Title unmarked")
+            let renamed = updateRecord(baseline: ["title": "gumdrop", "title_cn": "橡皮软糖"], fields: fields)
+            try expectEqual(
+                renamed.reviewTitleChanges,
+                [TextChange(kind: .same, text: "gumdrop "), TextChange(kind: .added, text: "2 "), TextChange(kind: .same, text: "/ 橡皮软糖")],
+                "Changed title words"
+            )
+        }),
+        ("a field emptied by the page check keeps its note", {
+            let note = PageCheckNote(field: "size", value: "75 x 75 x 140 cm", replacement: "")
+            let record = reviewRecord(fields: ["title": "Org.a"], pageCheck: [note])
+            let size = record.reviewParagraphs.first { $0.label == "Size" }
+            try expectEqual(size?.changes, [], "Nothing to show but the note")
+            try expectEqual(size?.note, note, "The note")
+            try expectEqual(note.documentSummary, "page check · not on the work's page, left out", "Document line")
+        }),
+        ("published JSON follows the works file's order and escaping", {
+            let record = reviewRecord(
+                fields: ["title": "Say \"hi\"", "title_cn": "你好", "description_en": "a\nb", "images": "x.jpg\ny.jpg", "high_res_images": ""]
+            )
+            let expected = """
+            {
+              "url": "https://eventstructure.com/Windows-Gravestone",
+              "title": "Say \\"hi\\"",
+              "title_cn": "你好",
+              "year": "",
+              "type": "",
+              "materials": "",
+              "size": "",
+              "duration": "",
+              "credits": "",
+              "description_en": "a\\nb",
+              "description_cn": "",
+              "images": [
+                "x.jpg",
+                "y.jpg"
+              ],
+              "high_res_images": [],
+              "video_link": ""
+            }
+            """
+            try expectEqual(record.publishedJSON, expected, "Printed like json.dumps(indent=2, ensure_ascii=False)")
+            try expectEqual(record.publishedJSONTokens.filter { $0.kind == .key }.count, 14, "One key per field")
+            try expectEqual(jsonQuoted("\u{1F}/"), "\"\\u001f/\"", "Control characters escaped, slashes kept")
+        }),
     ]
 }
 
-private func reviewRecord(fields: [String: String], images: [String] = [], highRes: [String] = []) -> ProposedRecord {
+private func reviewRecord(fields: [String: String], images: [String] = [], highRes: [String] = [], pageCheck: [PageCheckNote]? = nil) -> ProposedRecord {
     ProposedRecord(
         id: 1, batch_id: 1, url: "https://eventstructure.com/Windows-Gravestone", slug: "Windows-Gravestone",
         status: "needs_review", page_type: "artwork", confidence: 0.9, is_update: false,
@@ -141,6 +226,26 @@ private func reviewRecord(fields: [String: String], images: [String] = [], highR
         duration: fields["duration"] ?? "", credits: fields["credits"] ?? "",
         description_en: fields["description_en"] ?? "", description_cn: fields["description_cn"] ?? "",
         video_link: fields["video_link"] ?? "", images: images, high_res_images: highRes,
-        error_message: nil, effective_fields: fields.isEmpty ? nil : fields
+        error_message: nil, effective_fields: fields.isEmpty ? nil : fields, page_check: pageCheck
+    )
+}
+
+private func updateRecord(baseline: [String: String], fields: [String: String], baselineAvailable: Bool = true) -> ProposedRecord {
+    ProposedRecord(
+        id: 2, batch_id: 1, url: "https://eventstructure.com/Windows-Gravestone", slug: "Windows-Gravestone",
+        status: "needs_review", page_type: "artwork", confidence: 0.8, is_update: true,
+        title: fields["title"] ?? "", title_cn: fields["title_cn"] ?? "", year: fields["year"] ?? "",
+        type: "", materials: "", size: "", duration: "", credits: "", description_en: "", description_cn: "",
+        video_link: "", images: [], high_res_images: [], error_message: nil,
+        baseline_fields: baseline, effective_fields: fields, baseline_available: baselineAvailable
+    )
+}
+
+private func statusRecord(_ id: Int, _ status: String) -> ProposedRecord {
+    ProposedRecord(
+        id: id, batch_id: 1, url: "https://eventstructure.com/w\(id)", slug: "w\(id)", status: status,
+        page_type: "artwork", confidence: 1, is_update: false, title: "Work \(id)", title_cn: "", year: "",
+        type: "", materials: "", size: "", duration: "", credits: "", description_en: "", description_cn: "",
+        video_link: "", images: [], high_res_images: [], error_message: nil
     )
 }

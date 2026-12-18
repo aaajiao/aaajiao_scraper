@@ -130,6 +130,7 @@ struct ImporterPreviewApp: App {
                 .environmentObject(appDelegate.model)
                 .navigationTitle("Importer Preview")
         }
+        .windowStyle(.hiddenTitleBar)
         .defaultSize(width: 1180, height: 780)
         .windowResizability(.contentMinSize)
         .commands {
@@ -177,6 +178,7 @@ struct ImporterPreviewApp: App {
             SettingsView()
                 .environmentObject(appDelegate.model)
         }
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
     }
 }

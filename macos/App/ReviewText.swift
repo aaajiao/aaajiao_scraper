@@ -1,8 +1,8 @@
 import Foundation
 
-// Text logic behind the review column: word-level comparison, the website's
-// layout of a work, image links and page-check notes. No views here, so the
-// app tests can cover it.
+// Text logic behind the review document: word-level comparison, the website's
+// layout of a work, the contents, the JSON a result publishes, image links and
+// page-check notes. No views here, so the app tests can cover it.
 
 // MARK: - Comparison
 
@@ -201,6 +201,14 @@ struct SiteParagraph: Identifiable, Equatable {
 /// shared/jsonToMarkdown.ts): the title, then Year, Type, Materials, Size,
 /// Duration, Credits, Video and URL when set, the Chinese and English
 /// descriptions, and the images.
+/// A work's title as the site writes it: "Title / 中文标题", or the title alone
+/// when the Chinese title is empty or the same.
+func siteTitleLine(title: String, titleCN: String) -> String {
+    let showsChineseTitle = !titleCN.isEmpty
+        && titleCN.trimmingCharacters(in: .whitespacesAndNewlines) != title.trimmingCharacters(in: .whitespacesAndNewlines)
+    return showsChineseTitle ? "\(title) / \(titleCN)" : title
+}
+
 struct SiteWorkLayout: Equatable {
     let title: String
     let paragraphs: [SiteParagraph]
@@ -209,10 +217,6 @@ struct SiteWorkLayout: Equatable {
 
 extension ProposedRecord {
     var siteLayout: SiteWorkLayout {
-        let title = value(for: .title)
-        let titleCN = value(for: .titleCN)
-        let showsChineseTitle = !titleCN.isEmpty
-            && titleCN.trimmingCharacters(in: .whitespacesAndNewlines) != title.trimmingCharacters(in: .whitespacesAndNewlines)
 
         var paragraphs: [SiteParagraph] = []
         func add(_ label: String, _ value: String, isLink: Bool = false) {
@@ -235,7 +239,7 @@ extension ProposedRecord {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .filter { !$0.isEmpty }
         return SiteWorkLayout(
-            title: showsChineseTitle ? "\(title) / \(titleCN)" : title,
+            title: siteTitleLine(title: value(for: .title), titleCN: value(for: .titleCN)),
             paragraphs: paragraphs,
             images: images
         )
@@ -282,6 +286,13 @@ extension PageCheckNote {
 
     var fieldLabel: String { recordField?.label ?? field }
 
+    /// The note's line in the review document.
+    var documentSummary: String {
+        replacement.isEmpty
+            ? "page check · not on the work's page, left out"
+            : "page check · not on the work's page, replaced by the page's own text"
+    }
+
     /// What the check did with the value, in one line.
     var summary: String {
         replacement.isEmpty
@@ -301,4 +312,282 @@ func pageCheckSummary(_ notes: [PageCheckNote]) -> String {
     let fields = notes.map(\.fieldLabel).joined(separator: ", ")
     let count = notes.count == 1 ? "1 value was" : "\(notes.count) values were"
     return "Page check: \(count) not on the work's page and left out (\(fields)). The removed text is shown with each field."
+}
+
+// MARK: - The review document
+
+/// The three readings of a run, named like the website's views (`.md`,
+/// `curl`, `bin`, `skill`): the same results as the site will show them, as
+/// their changes, and as the data they publish.
+enum ReviewDocumentMode: String, CaseIterable, Identifiable {
+    case md = ".md"
+    case diff
+    case json
+
+    var id: String { rawValue }
+    var title: String { rawValue }
+
+    var help: String {
+        switch self {
+        case .md: return "Each work as aaajiao.md will show it, with the changed words marked"
+        case .diff: return "Only the changed fields: the published value and the proposed one"
+        case .json: return "The fields each result writes to aaajiao_works.json"
+        }
+    }
+}
+
+extension RecordField {
+    /// The field's label in the review document: the website's label where
+    /// the site shows the field.
+    var documentLabel: String {
+        switch self {
+        case .title: return "Title"
+        case .titleCN: return "中文标题"
+        case .year: return "Year"
+        case .type: return "Type"
+        case .materials: return "Materials"
+        case .size: return "Size"
+        case .duration: return "Duration"
+        case .credits: return "Credits"
+        case .descriptionEN: return "Description"
+        case .descriptionCN: return "中文描述"
+        case .videoLink: return "Video"
+        case .images: return "图片"
+        case .highResImages: return "图片 · full resolution"
+        }
+    }
+}
+
+extension ReviewFilter {
+    /// The filter as the document's contents line writes it.
+    var word: String {
+        switch self {
+        case .all: return "all"
+        case .pending: return "review"
+        case .accepted: return "accepted"
+        case .failed: return "failed"
+        }
+    }
+}
+
+/// A result's status in the document's words.
+func reviewStatusWord(_ status: String) -> String {
+    switch status {
+    case "ready_for_review", "needs_review": return "to review"
+    case "accepted": return "accepted"
+    case "failed": return "failed"
+    default: return status.replacingOccurrences(of: "_", with: " ")
+    }
+}
+
+/// One group of the document's contents: the results with one status.
+struct ReviewContentsGroup: Identifiable, Equatable {
+    let filter: ReviewFilter
+    let records: [ProposedRecord]
+
+    var id: String { filter.rawValue }
+    var title: String { filter == .pending ? "to review" : filter.word }
+}
+
+/// The contents of a run: results to review, then accepted, then failed.
+/// Empty groups are left out; each group keeps the run's order.
+func reviewContents(_ records: [ProposedRecord]) -> [ReviewContentsGroup] {
+    [ReviewFilter.pending, .accepted, .failed].compactMap { filter in
+        let matching = records.filter { filter.matches($0) }
+        return matching.isEmpty ? nil : ReviewContentsGroup(filter: filter, records: matching)
+    }
+}
+
+/// One paragraph of a work in the review document: the site's label, the
+/// value with the words this result changes, and any page-check note.
+struct ReviewParagraph: Identifiable, Equatable {
+    let label: String
+    let field: RecordField?
+    let changes: [TextChange]
+    let isLink: Bool
+    let note: PageCheckNote?
+
+    var id: String { label }
+
+    /// The value the site will show, without removed words.
+    var proposedText: String {
+        changes.filter { $0.kind != .removed }.map(\.text).joined()
+    }
+}
+
+extension ProposedRecord {
+    /// True when the published values are at hand to compare against.
+    var showsChanges: Bool {
+        is_update && baseline_available == true
+    }
+
+    /// The fields this result changes: for an update, the fields that differ
+    /// from the published work; for a new work, the fields it sets. The
+    /// full-resolution list is left out when it is the same list as the images.
+    var changedFields: [RecordField] {
+        RecordField.allCases.filter { field in
+            if field == .highResImages && value(for: .highResImages) == value(for: .images) { return false }
+            return value(for: field) != (baselineValue(for: field) ?? "")
+        }
+    }
+
+    /// "new", "changed" or "no change": what publishing this result does.
+    var reviewKind: String {
+        guard is_update else { return "new" }
+        guard showsChanges else { return "update" }
+        return changedFields.isEmpty ? "no change" : "changed"
+    }
+
+    /// The mark beside a work in the contents, like a year's count on the
+    /// site: how many fields an update changes, or "new".
+    var contentsMark: String? {
+        guard status != "failed" else { return nil }
+        guard is_update else { return "new" }
+        return showsChanges ? "\(changedFields.count)" : nil
+    }
+
+    /// A field's value with the words this result removes and adds, or the
+    /// value alone when there is nothing to compare.
+    func inlineChanges(for field: RecordField) -> [TextChange] {
+        let new = value(for: field)
+        let old = showsChanges ? (baselineValue(for: field) ?? "") : new
+        guard old != new else { return new.isEmpty ? [] : [TextChange(kind: .same, text: new)] }
+        return textChanges(from: old, to: new, granularity: field.diffGranularity)
+    }
+
+    /// The title line, "Title / 中文标题", with its changed words.
+    var reviewTitleChanges: [TextChange] {
+        let new = siteTitleLine(title: value(for: .title), titleCN: value(for: .titleCN))
+        guard showsChanges, let oldTitle = baselineValue(for: .title) else {
+            return [TextChange(kind: .same, text: new)]
+        }
+        let old = siteTitleLine(title: oldTitle, titleCN: baselineValue(for: .titleCN) ?? "")
+        return old == new ? [TextChange(kind: .same, text: new)] : textChanges(from: old, to: new)
+    }
+
+    /// The work's paragraphs in the website's order and with its labels. A
+    /// field is listed when the site will show it, when this result empties
+    /// it, or when the page check took its value out.
+    var reviewParagraphs: [ReviewParagraph] {
+        var paragraphs: [ReviewParagraph] = []
+        func add(_ label: String, _ field: RecordField, isLink: Bool = false) {
+            let changes = inlineChanges(for: field)
+            let note = pageCheckNote(for: field)
+            guard !changes.isEmpty || note != nil else { return }
+            paragraphs.append(ReviewParagraph(label: label, field: field, changes: changes, isLink: isLink, note: note))
+        }
+        add("Year", .year)
+        add("Type", .type)
+        add("Materials", .materials)
+        add("Size", .size)
+        add("Duration", .duration)
+        add("Credits", .credits)
+        add("Video", .videoLink, isLink: true)
+        if !url.isEmpty {
+            paragraphs.append(ReviewParagraph(label: "URL", field: nil, changes: [TextChange(kind: .same, text: url)], isLink: true, note: nil))
+        }
+        add("中文描述", .descriptionCN)
+        add("Description", .descriptionEN)
+        return paragraphs
+    }
+
+    /// The image links in the edited values, one per line, without blanks.
+    func links(in field: RecordField) -> [String] {
+        value(for: field)
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+}
+
+// MARK: - The data a result publishes
+
+/// A piece of printed JSON, kept apart so the view can colour it as the
+/// website's curl tab does.
+struct JSONToken: Equatable {
+    enum Kind: Equatable {
+        case key, string, punctuation
+    }
+
+    let kind: Kind
+    let text: String
+}
+
+/// A string as Python's `json.dumps(..., ensure_ascii=False)` writes it, the
+/// way the scraper writes `aaajiao_works.json`.
+func jsonQuoted(_ text: String) -> String {
+    var out = "\""
+    for scalar in text.unicodeScalars {
+        switch scalar {
+        case "\"": out += "\\\""
+        case "\\": out += "\\\\"
+        case "\n": out += "\\n"
+        case "\r": out += "\\r"
+        case "\t": out += "\\t"
+        case "\u{08}": out += "\\b"
+        case "\u{0C}": out += "\\f"
+        default:
+            if scalar.value < 0x20 {
+                out += String(format: "\\u%04x", scalar.value)
+            } else {
+                out.unicodeScalars.append(scalar)
+            }
+        }
+    }
+    return out + "\""
+}
+
+extension ProposedRecord {
+    /// The fields this result writes to `aaajiao_works.json`, in the file's
+    /// order and printed with its two-space indent.
+    var publishedJSONTokens: [JSONToken] {
+        enum Value {
+            case text(String)
+            case list([String])
+        }
+        let entries: [(String, Value)] = [
+            ("url", .text(url)),
+            ("title", .text(value(for: .title))),
+            ("title_cn", .text(value(for: .titleCN))),
+            ("year", .text(value(for: .year))),
+            ("type", .text(value(for: .type))),
+            ("materials", .text(value(for: .materials))),
+            ("size", .text(value(for: .size))),
+            ("duration", .text(value(for: .duration))),
+            ("credits", .text(value(for: .credits))),
+            ("description_en", .text(value(for: .descriptionEN))),
+            ("description_cn", .text(value(for: .descriptionCN))),
+            ("images", .list(links(in: .images))),
+            ("high_res_images", .list(links(in: .highResImages))),
+            ("video_link", .text(value(for: .videoLink))),
+        ]
+        var tokens = [JSONToken(kind: .punctuation, text: "{\n")]
+        for (index, entry) in entries.enumerated() {
+            let comma = index == entries.count - 1 ? "" : ","
+            tokens.append(JSONToken(kind: .punctuation, text: "  "))
+            tokens.append(JSONToken(kind: .key, text: jsonQuoted(entry.0)))
+            tokens.append(JSONToken(kind: .punctuation, text: ": "))
+            switch entry.1 {
+            case .text(let text):
+                tokens.append(JSONToken(kind: .string, text: jsonQuoted(text)))
+                tokens.append(JSONToken(kind: .punctuation, text: comma + "\n"))
+            case .list(let items) where items.isEmpty:
+                tokens.append(JSONToken(kind: .punctuation, text: "[]" + comma + "\n"))
+            case .list(let items):
+                tokens.append(JSONToken(kind: .punctuation, text: "[\n"))
+                for (itemIndex, item) in items.enumerated() {
+                    tokens.append(JSONToken(kind: .punctuation, text: "    "))
+                    tokens.append(JSONToken(kind: .string, text: jsonQuoted(item)))
+                    tokens.append(JSONToken(kind: .punctuation, text: (itemIndex == items.count - 1 ? "" : ",") + "\n"))
+                }
+                tokens.append(JSONToken(kind: .punctuation, text: "  ]" + comma + "\n"))
+            }
+        }
+        tokens.append(JSONToken(kind: .punctuation, text: "}"))
+        return tokens
+    }
+
+    var publishedJSON: String {
+        publishedJSONTokens.map(\.text).joined()
+    }
 }
