@@ -17,7 +17,7 @@
 
 ## 快速开始
 
-开发与 GUI 固定使用 CPython **3.15.2**。在仓库根目录重建锁定环境：
+开发与 GUI 使用 CPython **3.15**（任意 3.15.x 补丁版本）。在仓库根目录重建锁定环境：
 
 ```bash
 ./tools/bootstrap_python.sh

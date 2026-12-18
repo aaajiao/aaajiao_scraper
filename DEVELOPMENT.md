@@ -1,13 +1,15 @@
 # Python environment and rebuilds
 
-The development interpreter, Streamlit GUI, CI, and newly built macOS helper use
-standard, GIL-enabled **CPython 3.15.2**, pinned in `.python-version`. The package
-requires Python 3.15 or later. Free-threaded Python is not part of this lock or the
-macOS wheelhouse.
+The development interpreter, Streamlit GUI and CI use standard, GIL-enabled
+**CPython 3.15**, any patch release: `.python-version` names the series, not a patch,
+so a Homebrew or python.org patch update does not break a checkout's `.venv`. CI runs
+the newest 3.15 release. The macOS helper keeps its own exact, hash-pinned CPython
+3.15.2 (see below). The package requires Python 3.15 or later. Free-threaded Python is
+not part of this lock or the macOS wheelhouse.
 
 ## Development environment
 
-Install CPython 3.15.2 and native build prerequisites, then run from a checkout:
+Install CPython 3.15 (any 3.15.x) and native build prerequisites, then run from a checkout:
 
 ```bash
 ./tools/bootstrap_python.sh
@@ -16,9 +18,10 @@ Install CPython 3.15.2 and native build prerequisites, then run from a checkout:
 
 The bootstrap script always creates or synchronizes this checkout's `.venv`.
 It verifies the interpreter before modifying dependencies and refuses an existing
-environment with a different Python version. To rebuild, move the old `.venv`
-outside the checkout first and run the same command. An alternate interpreter can
-be selected with `PYTHON_BIN`, but it must still be CPython 3.15.2.
+environment from another Python minor series. A `.venv` made by a Homebrew Python
+follows that interpreter's patch updates and keeps working. To rebuild, move the old
+`.venv` outside the checkout first and run the same command. An alternate interpreter
+can be selected with `PYTHON_BIN`, but it must still be CPython 3.15.x.
 
 Some pinned libraries are built from source on Python 3.15. macOS needs Xcode
 Command Line Tools and Rust/Cargo; Ubuntu needs a C/C++ compiler, `pkg-config`,
@@ -35,7 +38,7 @@ additional dependencies or creating an unpinned build environment.
 
 | File | Purpose |
 | --- | --- |
-| `.python-version` | Exact interpreter patch version |
+| `.python-version` | Interpreter minor series (`3.15`); any patch release is accepted |
 | `pyproject.toml` | Package metadata, supported Python minimum, dependency declarations, pinned project build backend |
 | `requirements/bootstrap.in` / `.lock` | Installer versions and distribution hashes |
 | `requirements/python315.in` | Reviewed runtime, test, quality, and native-build version constraints |
@@ -74,7 +77,7 @@ GitHub reads `requirements/python315.in` and `macos/Build/wheelhouse_requirement
 for Dependabot alerts; it does not open pull requests for them, because it cannot
 regenerate the hash lock. Fix an alert by raising the pin in `python315.in`, then
 `./tools/lock_python.sh`. `lock_python.sh` only needs uv 0.13.7 (`UV_BIN` may point
-to a copy outside the checkout) and resolves for 3.15.2 without that interpreter. If
+to a copy outside the checkout) and resolves for 3.15 without that interpreter. If
 the package is also in `wheelhouse_requirements.txt`, raise it there and replace its
 wheel in `macos/Vendor/wheelhouse/`. A pure-Python wheel can be swapped alone, and its
 SHA-256 must match the one in `python315.lock`. A native wheel needs

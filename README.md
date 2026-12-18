@@ -7,7 +7,7 @@ in an explicit, controlled flow.
 
 ## Tech Stack
 
-- CPython 3.15.2, Requests, BeautifulSoup, Pandas, and Pydantic for scraping, normalization, and data validation
+- CPython 3.15, Requests, BeautifulSoup, Pandas, and Pydantic for scraping, normalization, and data validation
 - Streamlit for the Python-side GUI and operator workflows
 - OpenAI structured outputs and Firecrawl Extract API v2 for AI-assisted record extraction
 - SwiftUI, AppKit, and Foundation for the local macOS importer app
@@ -50,7 +50,7 @@ aaajiao_scraper/
 
 ## Quick Start
 
-Python product surface (CPython 3.15.2):
+Python product surface (CPython 3.15, any patch release):
 
 ```bash
 ./tools/bootstrap_python.sh

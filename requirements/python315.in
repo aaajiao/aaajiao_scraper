@@ -1,4 +1,4 @@
-# Python 3.15.2 runtime, development, and PEP 517 build inputs.
+# Python 3.15 runtime, development, and PEP 517 build inputs.
 # Preserve reviewed versions here; regenerate the hash lock with tools/lock_python.sh.
 # Build tools are included so native sdists and the project backend are constrained.
 altair==6.0.0

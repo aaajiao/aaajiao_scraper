@@ -12,8 +12,14 @@ from packaging.utils import canonicalize_name
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
     expected = (root / ".python-version").read_text().strip()
-    if sys.version.split()[0] != expected or sysconfig.get_config_var("Py_GIL_DISABLED"):
-        raise SystemExit(f"Expected standard CPython {expected}; got {sys.version.split()[0]}")
+    actual = sys.version.split()[0]
+    series = f"{sys.version_info.major}.{sys.version_info.minor}"
+    if (
+        sys.implementation.name != "cpython"
+        or series != expected
+        or sysconfig.get_config_var("Py_GIL_DISABLED")
+    ):
+        raise SystemExit(f"Expected standard CPython {expected}.x; got {actual}")
     checked = 0
     for line in (root / "requirements/python315.lock").read_text().splitlines():
         if not line or line[0].isspace() or line.startswith("#"):
@@ -25,7 +31,7 @@ def main() -> None:
         if installed not in requirement.specifier:
             raise SystemExit(f"Lock mismatch: {requirement.name} {installed}; expected {requirement.specifier}")
         checked += 1
-    print(f"CPython {expected}; {checked} locked dependencies verified.")
+    print(f"CPython {actual}; {checked} locked dependencies verified.")
 
 
 if __name__ == "__main__":
