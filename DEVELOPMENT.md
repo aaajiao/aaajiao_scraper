@@ -83,6 +83,13 @@ wheel in `macos/Vendor/wheelhouse/`. A pure-Python wheel can be swapped alone, a
 SHA-256 must match the one in `python315.lock`. A native wheel needs
 `refresh_wheelhouse.sh` on the Mac. Then bump the app's build in `Info.plist`.
 
+GitHub's dependency graph re-reads `requirements/*.in` only when a push to `main`
+changes `pyproject.toml` (its "Graph Update: pip in /." job); a change to
+`requirements/` alone leaves those alerts open. When a fixed package is a direct
+dependency, raise its floor in `pyproject.toml` in the same change, which also keeps
+the built wheel from accepting the vulnerable release. `wheelhouse_requirements.txt`
+is re-read on every change to it.
+
 In December 2026 this moved Streamlit from 1.55.0 to 1.68.0. That is the first release
 that accepts Pillow 13, and it serves the page with Starlette and Uvicorn: Tornado,
 GitPython, gitdb, smmap, Blinker, cachetools, Tenacity and toml are no longer
