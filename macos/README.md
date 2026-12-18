@@ -165,6 +165,10 @@ from `macos/Fonts/` (SIL Open Font License) and registered with `ATSApplicationF
 see `macos/Fonts/README.md`. Colours and controls are in `App/SiteStyle.swift`. Alerts,
 confirmation dialogs and menus stay native macOS.
 
+![The importer window: a run as one document, in the `.md` reading](Docs/screenshots/run-light.png)
+
+![The same window in dark mode](Docs/screenshots/run-dark.png)
+
 The header is the site's: the `aaajiao` wordmark with three tabs, `.md`, `diff` and
 `json`, three readings of the same results, as the site has `.md`, `curl`, `bin` and
 `skill`. Beneath it: the run's number and kind. At the right: **check site** (import new
@@ -203,6 +207,10 @@ and accepting moves the selection, and the document, to the next result to revie
 - **`json`** shows the fields as they will be written to `aaajiao_works.json`, coloured like
   the site's curl tab.
 
+![The `diff` reading](Docs/screenshots/diff.png)
+
+![The `json` reading](Docs/screenshots/json.png)
+
 When the page check removes a value (it is not on the work's page), the helper records it
 in `page_check_json` and the review shows it struck through under its field, with whether
 the page's own text replaced it. The notes describe the review only; they are never
@@ -223,6 +231,12 @@ do next: the first time, the three steps; after a check that found nothing, that
 changed; after a publication, its counts and a link to the commit. Secondary workspace
 actions are in the Actions menu.
 
+| Publish | Edit | Settings |
+| --- | --- | --- |
+| ![The publish sheet](Docs/screenshots/publish.png) | ![The editor](Docs/screenshots/editor.png) | ![Settings](Docs/screenshots/settings.png) |
+
+The screenshots are drawn from the preview fixtures by `render_ui_snapshots.sh` (below).
+
 Keyboard commands: `⌘N` import URL, `⇧⌘I` check the site, `⌘R` reload, `⌘Return` accept,
 `⌥⌘]` next work to review, `⌘E` edit, `⇧⌘R` retry, `⌘⌫` remove, `⇧⌘P` publish, `⌘F` search
 and `⌘,` settings. Editing uses native text controls and supports their standard selection,
@@ -234,9 +248,12 @@ and appearance checks without using Keychain, the real workspace, or GitHub. See
 [`AppPreviews/README.md`](AppPreviews/README.md).
 
 `./macos/Build/render_ui_snapshots.sh [directory] [scale]` draws the same views from the
-preview fixtures into PNG files without opening a window: the whole run in each reading,
-a narrow window and the import line, and in light and dark the window, settings, the
-publish sheet, the editor and an empty run (default `macos/.build/ui-snapshots`, scale 2).
+preview fixtures into PNG files without opening a window: the window in each reading, the
+whole run in each reading, a narrow window and the import line, and in light and dark the
+window, settings, the publish sheet, the editor and an empty run (default
+`macos/.build/ui-snapshots`, scale 2). The screenshots in `macos/Docs/screenshots/` are
+copies of `run-light`, `run-dark`, `diff`, `json`, `publish-light`, `editor-light` and
+`settings-light`.
 
 ## Build scripts
 
