@@ -155,76 +155,87 @@ timeout separately from the 120-second validation response timeout.
 ## Review interface
 
 Launching the app opens the Importer window. Its menu bar entry remains available when
-the window is closed. Resizing keeps the queue controls and review actions visible;
-long lists and artwork details scroll within the available column height.
+the window is closed.
 
-The sidebar switches between review runs and filters results by status, title, Chinese
-title, or URL. Accepting a result advances to the next pending result. Failed rows have an
-in-place retry action, and active imports have a Stop Import control.
+The whole window is set in the website's language, as one document. There is no sidebar,
+toolbar or icon: everything is text on the paper tone `#F5F3EE` (`#0E0E0E` in dark mode),
+in DM Mono for the wordmark, titles, labels and actions and IBM Plex Sans for running
+text, with one blue, `#0046FF` (`#4D7FFF`), for what moves a work on. The fonts are bundled
+from `macos/Fonts/` (SIL Open Font License) and registered with `ATSApplicationFontsPath`;
+see `macos/Fonts/README.md`. Colours and controls are in `App/SiteStyle.swift`. Alerts,
+confirmation dialogs and menus stay native macOS.
 
-The toolbar uses icons for **Import URL**, **Check for Updates**, and **Publish**, with
-hover descriptions and keyboard shortcuts. **Check for Updates** imports from the
-website; **Publish** uploads accepted artworks to GitHub. Edit, remove, Settings, and
-More controls follow the same icon-and-tooltip pattern. Accessible names identify each
-action, including the accepted count for publishing. Review decisions, page guidance,
-menus, and scope-specific confirmations retain text. The sidebar shows the
-saved/checked/error state of API access beside its Settings icon.
+The header is the site's: the `aaajiao` wordmark with three tabs, `.md`, `diff` and
+`json`, three readings of the same results, as the site has `.md`, `curl`, `bin` and
+`skill`. Beneath it: the run's number and kind. At the right: **check site** (import new
+and changed works from the website), **import url** (one page) and **publish N →**, which
+uploads the accepted works to GitHub.
 
-The last pending artwork uses **Accept** rather than promising a next item. An accepted
-artwork offers **Review Next** while other pending items exist, then **Publish**. Review
-Next clears search/status filters to reveal the pending item. Empty queues, zero-update
-checks, no matching search results, and confirmed publication have separate explanations
-and actions. The publication receipt reports counts and a GitHub link; local cleanup
-warnings remain visible, and a new import clears the preceding completion card.
+**import url** opens a command line under the header, `$ import https://…`, in the code
+tone; Return imports, Escape cancels. While the importer works, one line under the header
+says what it is doing, with a one-point blue rule for progress, the page being read and
+**stop**. Stopping leaves completed work available for review. Errors and the missing key
+are said on the same line, with **settings** beside them.
 
-Site imports report API checking, update discovery, page reading, and detail validation
-as distinct phases, with the current URL and completed/total progress. Stopping leaves
-completed work available for review. An import entry without a saved key opens an
-explanation with a Settings action; it never silently ignores the click.
+Then the contents, set like the site's year index: the filters `all`, `review`,
+`accepted` and `failed` with their counts raised beside them, the search, the published
+data this run compares with (its commit, linked), the key's state, **settings** and
+**discard run…**; the workspace's recent runs (when there is more than one), each with its
+number of results raised beside it; and every title of the run grouped by status. An
+update's title carries the number of fields it changes, a new work `new`.
 
-The review column (everything right of the sidebar) uses the website's type and colours:
-DM Mono for titles, labels and headings, IBM Plex Sans for running text, the paper tone
-`#F5F3EE` (`#0E0E0E` in dark mode) and one blue, `#0046FF`. The fonts are bundled from
-`macos/Fonts/` (SIL Open Font License) and registered with `ATSApplicationFontsPath`; see
-`macos/Fonts/README.md`. The toolbar, sidebar, sheets and alerts stay native macOS.
+Every result follows, one after another, as the site sets a work: a quiet line saying
+what it is (new, update, no change, failed; confidence; page-check notes), its actions as
+words at the right (**accept** in blue, **edit**, **remove**, **page ↗**; **retry** for a
+failed import), the title over a rule, then the reading the header asks for. Clicking a
+result selects it (a blue rule in the margin); the keyboard commands act on the selection,
+and accepting moves the selection, and the document, to the next result to review.
 
-Each result has three views. **Details** lists every field, labels on the left and values
-left-aligned. **Changes** compares the saved baseline with the effective values to be
-published: removed words are struck through on the published side, added words are marked
-in blue on the proposed side. Latin text is compared word by word, Chinese character by
-character, image lists line by line; a rewrite of more than 1.5 million token pairs is
-shown as replaced whole. Old records without a baseline snapshot are labelled as unknown.
-**On the Site** shows the work as aaajiao.md lays it out (the site's `workToMarkdown`
-order and labels: Year, Type, Materials, Size, Duration, Credits, Video, URL, 中文描述,
-Description, then 图片), from the same values the publication uses.
+- **`.md`** shows the work as aaajiao.md lays it out (the site's `workToMarkdown` order and
+  labels: Year, Type, Materials, Size, Duration, Credits, Video, URL, 中文描述,
+  Description, then 图片), from the same values the publication uses. On an update, removed
+  words are struck through and added words are blue, in place. Latin text is compared word
+  by word, Chinese character by character; a rewrite of more than 1.5 million token pairs
+  is shown as replaced whole. Old records without a baseline snapshot are shown without
+  marks.
+- **`diff`** lists only the changed fields, as `−` and `+` lines.
+- **`json`** shows the fields as they will be written to `aaajiao_works.json`, coloured like
+  the site's curl tab.
 
 When the page check removes a value (it is not on the work's page), the helper records it
 in `page_check_json` and the review shows it struck through under its field, with whether
 the page's own text replaced it. The notes describe the review only; they are never
 published. Records imported before this note existed show none.
 
-Image thumbnails are decoded at no more than 400 pixels (1,800 in On the Site) instead of
-at the originals' 2,000 to 5,000; the files are still downloaded whole. The Details view
-also has source links, bilingual descriptions, and import error history. Edit Fields saves
+Image thumbnails are decoded at no more than 400 pixels instead of at the originals' 2,000
+to 5,000; the files are still downloaded whole. **edit** opens the editor, which saves
 corrections to the review database only and returns an accepted result to `needs_review`.
 When a record holds the same list in `images` and `high_res_images`, as the scraper writes
-them, the editor shows one Images field and saves the edit to both. Explicit corrections
+them, the editor shows one image field and saves the edit to both. Explicit corrections
 can shorten or clear text and remove images; they are preserved exactly when the result is
 subsequently accepted and published. The source URL remains the record's fixed identity.
 
-Publication has a dedicated review sheet showing artwork titles, accepted/new/updated counts, repository,
-branch, and target files. Failed and unreviewed results remain in the queue after a partial
-publication. Secondary workspace actions are grouped in the toolbar's More menu.
+**publish** first shows the publication as a commit: `N works → owner/repo · branch`, each
+work with `+` (new) or `~` (update), and the files it writes. Failed and unreviewed results
+remain in the run after a partial publication. When a run is empty the window says what to
+do next: the first time, the three steps; after a check that found nothing, that nothing
+changed; after a publication, its counts and a link to the commit. Secondary workspace
+actions are in the Actions menu.
 
-Keyboard commands: `⌘N` import URL, `⇧⌘I` check for updates, `⌘R` reload, `⌘Return` accept,
-`⌥⌘]` review next artwork,
-`⌘E` edit fields, `⇧⌘R` retry, `⇧⌘P` review publication, and `⌘,` settings. Editing uses native
-text controls and supports their standard selection, copy/paste, and undo behavior.
+Keyboard commands: `⌘N` import URL, `⇧⌘I` check the site, `⌘R` reload, `⌘Return` accept,
+`⌥⌘]` next work to review, `⌘E` edit, `⇧⌘R` retry, `⌘⌫` remove, `⇧⌘P` publish, `⌘F` search
+and `⌘,` settings. Editing uses native text controls and supports their standard selection,
+copy/paste, and undo behavior.
 
 Build the isolated native preview with `./macos/Build/build_ui_preview.sh`. It runs the
 production views and model with an in-memory helper and preferences, allowing review-flow
 and appearance checks without using Keychain, the real workspace, or GitHub. See
 [`AppPreviews/README.md`](AppPreviews/README.md).
+
+`./macos/Build/render_ui_snapshots.sh [directory] [scale]` draws the same views from the
+preview fixtures into PNG files without opening a window: the window in light and dark,
+the whole run in each reading, a narrow window, the import line, settings, the publish
+sheet, the editor and an empty run (default `macos/.build/ui-snapshots`, scale 2).
 
 ## Build scripts
 

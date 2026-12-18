@@ -424,8 +424,11 @@ private struct RunOverview: View {
             }
 
             let groups = reviewContents(model.filteredCurrentRecords)
-            if !groups.isEmpty {
+            if !groups.isEmpty || model.availableBatches.count > 1 {
                 VStack(alignment: .leading, spacing: 9) {
+                    if model.availableBatches.count > 1 {
+                        RunsLine()
+                    }
                     ForEach(groups) { group in
                         HStack(alignment: .top, spacing: 0) {
                             (Text(group.title) + siteSuperscript("\(group.records.count)"))
@@ -482,6 +485,59 @@ private struct ContentsEntry: View {
         if record.status == "accepted" { return SiteStyle.accent }
         if record.reviewKind == "no change" { return SiteStyle.tertiary }
         return SiteStyle.primary
+    }
+}
+
+/// The workspace's recent runs, newest first, set like the site's year index:
+/// each run's number with its number of results raised beside it. The run on
+/// screen is blue; a click opens another.
+private struct RunsLine: View {
+    @EnvironmentObject private var model: AppModel
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 0) {
+            Text("runs")
+                .font(SiteStyle.mono(12.8))
+                .foregroundStyle(SiteStyle.tertiary)
+                .frame(width: 116, alignment: .leading)
+            FlowLayout(spacing: 20, lineSpacing: 8) {
+                ForEach(model.availableBatches) { batch in
+                    RunLink(batch: batch, isCurrent: batch.id == model.currentBatchID) {
+                        model.selectBatch(id: batch.id)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .disabled(model.isBusy || model.isShowingRecordEditor)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Runs")
+    }
+}
+
+private struct RunLink: View {
+    let batch: BatchSummary
+    let isCurrent: Bool
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            (Text("\(batch.id)") + siteSuperscript("\(batch.total_records)"))
+                .font(SiteStyle.mono(12.8))
+                .foregroundStyle(isCurrent ? SiteStyle.accent : SiteStyle.primary)
+                .underline(isHovered && !isCurrent, color: SiteStyle.primary)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .help(help)
+        .accessibilityLabel(help)
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
+    }
+
+    private var help: String {
+        let kind = batch.mode == "manual" ? "url import" : "site check"
+        return "run \(batch.id) · \(kind) · \(batch.total_records) result\(batch.total_records == 1 ? "" : "s")"
     }
 }
 
@@ -606,10 +662,13 @@ private struct EmptyRun: View {
                 }
                 .padding(.top, 22)
             }
+            if model.availableBatches.count > 1 {
+                RunsLine().padding(.top, 22)
+            }
             HStack {
                 WorkspaceLine()
             }
-            .padding(.top, 26)
+            .padding(.top, model.availableBatches.count > 1 ? 12 : 26)
         }
         .padding(.top, 18)
     }

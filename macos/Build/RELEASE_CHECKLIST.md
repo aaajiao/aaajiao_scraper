@@ -77,7 +77,7 @@ Expected result:
 - `macos/Seed/seed_manifest.json` is regenerated
 - `dist/aaajiao Importer.app` is rebuilt and ad-hoc signed
 - `Contents/Resources/Fonts` holds the four DM Mono and IBM Plex Sans files and their
-  licenses; the review column shows them (titles and labels monospaced)
+  licenses; the window shows them (wordmark, titles, labels and actions monospaced)
 - `smoke_test_app.sh` passes automatically
 - Smoke uses a relocated copy of the bundle, a temporary workspace, and a local Git
   remote. It confirms Python 3.15.2, exact dependency versions, and helper startup even
@@ -134,19 +134,20 @@ Expected result:
   review still prevents replacing the data baseline from GitHub.
 
 Before packaging a UI change, build `./macos/Build/build_ui_preview.sh` and inspect its
-isolated native app. Check search/status filters, switching runs, accept-and-next, failed
-retry, field editing and validation, the publication sheet, image loading/fallback, and
-Settings. Check a compact window and both light/dark appearance. The preview uses in-memory
-fixtures and never publishes to a real repository.
+isolated native app, and render `./macos/Build/render_ui_snapshots.sh` to compare the
+views without opening it. Check search/status filters, switching runs, accept-and-next,
+failed retry, field editing and validation, the publication sheet, image loading/fallback,
+and Settings. Check a compact window and both light/dark appearance. The preview uses
+in-memory fixtures and never publishes to a real repository.
 
-- At 900 × 620, Import URL, Check for Updates, and Publish display distinct icons without
-  visible labels. Hover descriptions include purpose and shortcuts; accessible names
-  identify each action. Publish describes its accepted count or why it is unavailable.
-  Edit, remove, Settings, and More use accessible icons and tooltips; review decisions
-  and confirmations retain text, and review actions fit without clipping.
+- At 900 × 620, the header's wordmark, `.md` / `diff` / `json` tabs, **check site**,
+  **import url** and **publish** fit on one line, and every result's actions fit beside
+  its quiet line without clipping. Hover descriptions include purpose and shortcuts;
+  accessible names identify each action. Publish describes its accepted count or why it
+  is unavailable.
 - Relaunching the app presents the Importer window, while closing it leaves the menu
-  bar entry available. Both columns shrink and scroll without clipping their headers
-  or bottom actions; native split-view minimum heights must not exceed the viewport.
+  bar entry available. The hidden title bar's window buttons do not cover the header,
+  and the document scrolls without clipping the header or the status line.
 - Check Empty Queue, No Site Updates, and All Accepted preview scenarios; search with no
   matches must differ from a genuinely empty queue.
 - Accepting the last pending artwork exposes the publication step; Review Next reveals

@@ -17,7 +17,7 @@ Sample records come from a static snapshot of selected entries in the shared por
 
 Windows Gravestone and gumdrop also carry illustrative page-check notes (a duration, a Chinese description and materials that were not on the page), so the struck-through notes under their fields can be checked.
 
-All toolbar, search, filter, editor, accept, retry, and confirmation controls use the production views and model. The preview helper changes records in memory. Confirming a publish removes accepted sample records and returns normal success, retaining any unresolved records so partial publication can also be checked. The helper does not misuse the local-cleanup warning field to label preview mode. The **Preview** menu states: **Preview · Changes stay in memory; nothing is uploaded.** No repository or remote is contacted.
+All header, import, search, filter, editor, accept, retry, and confirmation controls use the production views and model. The preview helper changes records in memory. Confirming a publish removes accepted sample records and returns normal success, retaining any unresolved records so partial publication can also be checked. The helper does not misuse the local-cleanup warning field to label preview mode. The **Preview** menu states: **Preview · Changes stay in memory; nothing is uploaded.** No repository or remote is contacted.
 
 Choose **Preview → Queue Scenarios** to inspect the main workflow states:
 
@@ -32,6 +32,6 @@ The simulated site check emits the production progress protocol: `STAGE checking
 
 Choose **Preview → Appearance → System / Light / Dark** to inspect native appearance in this preview process. This changes only `NSApp.appearance`; it does not write system preferences or user defaults.
 
-Choose **Preview → Window Size → Compact (900×620) / Standard (1180×780)** to resize and center the preview's main window for layout checks. These sizes describe the usable `contentLayoutRect`; the outer frame adds titlebar/toolbar space and respects the window's minimum size. The window is found by its `importer` identifier, so changing the selected artwork's title does not break resizing. Settings and production app windows are left alone.
+Choose **Preview → Window Size → Compact (900×620) / Standard (1180×780)** to resize and center the preview's main window for layout checks. These sizes describe the usable `contentLayoutRect`; the outer frame adds the hidden title bar and respects the window's minimum size. The window is found by its `importer` identifier, so changing the selected artwork's title does not break resizing. Settings and production app windows are left alone.
 
 **Preview → API Authentication** switches between **Valid Key**, **Rejected Key**, and **Connection Unavailable**. The scenario changes only an in-memory flag; it does not replace the sample key or touch Keychain. Use **Settings → Check API Key** to inspect each result. Rejected-key checks raise the production authentication error type; connection failures remain unverified. **Check for Updates**, URL import, and retry stop before creating a batch or simulating any extraction when the scenario is rejected or disconnected. Switch back to **Valid Key** to resume. No OpenAI request is made by these scenarios.
