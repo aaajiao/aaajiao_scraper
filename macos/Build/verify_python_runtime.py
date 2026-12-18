@@ -49,10 +49,12 @@ def main() -> None:
     runtime = args.runtime_root.resolve()
     manifest = json.loads((runtime / "runtime_manifest.json").read_text())
     expected = json.loads((Path(__file__).parent / "python_runtime_manifest.json").read_text())
-    development_version = (
+    development_series = (
         (Path(__file__).resolve().parents[2] / ".python-version").read_text().strip()
     )
-    assert expected["version"] == development_version, "Bundled Python pin differs from development"
+    assert ".".join(expected["version"].split(".")[:2]) == development_series, (
+        "Bundled Python pin is outside the development series"
+    )
     assert manifest == expected, "Bundled runtime provenance differs from the pinned manifest"
     python = runtime / manifest["executable"]
     env = os.environ.copy()

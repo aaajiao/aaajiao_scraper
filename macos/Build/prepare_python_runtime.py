@@ -31,10 +31,10 @@ def main() -> None:
     build_dir = Path(__file__).resolve().parent
     macos_dir = build_dir.parent
     manifest = json.loads((build_dir / "python_runtime_manifest.json").read_text())
-    development_version = (macos_dir.parent / ".python-version").read_text().strip()
-    if manifest["version"] != development_version:
+    development_series = (macos_dir.parent / ".python-version").read_text().strip()
+    if ".".join(manifest["version"].split(".")[:2]) != development_series:
         raise RuntimeError(
-            "Bundled Python version must match the repository .python-version before building"
+            "Bundled Python must be a release of the repository .python-version series"
         )
     downloads = macos_dir / ".build/runtime-downloads"
     downloads.mkdir(parents=True, exist_ok=True)

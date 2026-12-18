@@ -83,7 +83,7 @@ If you change seed/build/apply behavior in `macos/`, update:
 
 ## Common Commands
 
-Use standard CPython 3.15.2 from `.python-version` and the repository-standard `.venv/` for Python, pip, pytest, Streamlit, and related tooling. Do not create or use `.venv-local/`. Rebuild with `./tools/bootstrap_python.sh`; dependency versions, hashes, and build inputs are in `requirements/`. See `DEVELOPMENT.md`. The macOS helper also uses a separately pinned standalone CPython 3.15.2 and its own ABI-specific wheelhouse; never copy the development environment into the app.
+Use standard CPython 3.15 (any 3.15.x; `.python-version` names the series) and the repository-standard `.venv/` for Python, pip, pytest, Streamlit, and related tooling. Do not create or use `.venv-local/`. Rebuild with `./tools/bootstrap_python.sh`; dependency versions, hashes, and build inputs are in `requirements/`. See `DEVELOPMENT.md`. The macOS helper also uses a separately pinned standalone CPython 3.15.2 and its own ABI-specific wheelhouse; never copy the development environment into the app.
 
 ### Python product surface
 

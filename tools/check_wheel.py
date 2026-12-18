@@ -167,8 +167,13 @@ def main() -> None:
     expected_python = (REPO_ROOT / ".python-version").read_text().strip()
     if Path(sys.prefix).resolve() != (REPO_ROOT / ".venv").resolve():
         raise SystemExit("Run this check with ./.venv/bin/python after tools/bootstrap_python.sh.")
-    if sys.version.split()[0] != expected_python or sysconfig.get_config_var("Py_GIL_DISABLED"):
-        raise SystemExit(f"Expected standard CPython {expected_python}.")
+    series = f"{sys.version_info.major}.{sys.version_info.minor}"
+    if (
+        sys.implementation.name != "cpython"
+        or series != expected_python
+        or sysconfig.get_config_var("Py_GIL_DISABLED")
+    ):
+        raise SystemExit(f"Expected standard CPython {expected_python}.x.")
     project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
     if project["build-system"]["requires"] != ["setuptools==84.2.1", "wheel==0.48.0"]:
         raise SystemExit("Review this packaging check when the locked build backend changes.")

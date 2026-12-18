@@ -304,8 +304,8 @@ GitHub baseline status, commit, and fallback error details for the workspace dat
 environment. `refresh_wheelhouse.sh` downloads wheels into `macos/Vendor/wheelhouse/`, and
 `verify_wheelhouse.sh` proves that the wheelhouse can satisfy an offline install.
 
-The app and the repository development environment both use **CPython 3.15.2**. The
-app carries its own standard-GIL arm64 interpreter from
+The app uses **CPython 3.15.2**; the repository development environment accepts any
+CPython 3.15.x. The app carries its own standard-GIL arm64 interpreter from
 [Astral Python Build Standalone](https://github.com/astral-sh/python-build-standalone/releases/tag/20261026),
 not a copy of `.venv`, Homebrew Python, or Xcode's Python framework.
 `Build/python_runtime_manifest.json` pins the release URL, SHA-256, Python version,
@@ -329,8 +329,8 @@ release debug information and symbols are stripped. `verify_wheel_paths.py` scan
 every wheel member for local machine paths before a refreshed wheelhouse is accepted.
 Generated SBOM references use the pinned official source archive URL instead of the
 temporary build directory; dependency and license data remain intact, and `wheel pack`
-regenerates RECORD hashes. Runtime preparation also rejects any version that differs
-from the repository `.python-version`.
+regenerates RECORD hashes. Runtime preparation also rejects a runtime outside the
+repository's `.python-version` series (3.15).
 The remaining runtime packages match the tested development
 versions; only build tools and GUI-only dependencies are excluded. Ordinary offline
 app builds do not need Rust or rebuild this native wheel.

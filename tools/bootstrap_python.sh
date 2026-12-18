@@ -4,7 +4,7 @@ cd "$(dirname "$0")/.."
 
 python_bin="${PYTHON_BIN:-python3.15}"
 if ! command -v "$python_bin" >/dev/null 2>&1; then
-  echo "Install Python $(cat .python-version), or set PYTHON_BIN to that interpreter." >&2
+  echo "Install Python $(cat .python-version) (any patch release), or set PYTHON_BIN to that interpreter." >&2
   exit 1
 fi
 "$python_bin" - <<'PY'
@@ -13,8 +13,9 @@ import sys
 import sysconfig
 
 expected = Path('.python-version').read_text().strip()
-if sys.version.split()[0] != expected or sysconfig.get_config_var('Py_GIL_DISABLED'):
-    raise SystemExit(f'Expected standard CPython {expected}; got {sys.version.split()[0]}')
+series = f'{sys.version_info.major}.{sys.version_info.minor}'
+if sys.implementation.name != 'cpython' or series != expected or sysconfig.get_config_var('Py_GIL_DISABLED'):
+    raise SystemExit(f'Expected standard CPython {expected}.x; got {sys.version.split()[0]}')
 PY
 
 if [[ -e .venv && ! -x .venv/bin/python ]]; then
@@ -30,8 +31,9 @@ import sys
 import sysconfig
 
 expected = Path('.python-version').read_text().strip()
-if sys.version.split()[0] != expected or sysconfig.get_config_var('Py_GIL_DISABLED'):
-    raise SystemExit(f'.venv is not standard CPython {expected}; move it aside and rebuild.')
+series = f'{sys.version_info.major}.{sys.version_info.minor}'
+if sys.implementation.name != 'cpython' or series != expected or sysconfig.get_config_var('Py_GIL_DISABLED'):
+    raise SystemExit(f'.venv is not standard CPython {expected}.x; move it aside and rebuild.')
 PY
 
 export PIP_DISABLE_PIP_VERSION_CHECK=1
