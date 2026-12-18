@@ -198,7 +198,8 @@ and accepting moves the selection, and the document, to the next result to revie
   by word, Chinese character by character; a rewrite of more than 1.5 million token pairs
   is shown as replaced whole. Old records without a baseline snapshot are shown without
   marks.
-- **`diff`** lists only the changed fields, as `−` and `+` lines.
+- **`diff`** lists only the changed fields, as `−` and `+` lines; an image list has one
+  line per image taken out or put in, and the number that stay.
 - **`json`** shows the fields as they will be written to `aaajiao_works.json`, coloured like
   the site's curl tab.
 
@@ -233,9 +234,9 @@ and appearance checks without using Keychain, the real workspace, or GitHub. See
 [`AppPreviews/README.md`](AppPreviews/README.md).
 
 `./macos/Build/render_ui_snapshots.sh [directory] [scale]` draws the same views from the
-preview fixtures into PNG files without opening a window: the window in light and dark,
-the whole run in each reading, a narrow window, the import line, settings, the publish
-sheet, the editor and an empty run (default `macos/.build/ui-snapshots`, scale 2).
+preview fixtures into PNG files without opening a window: the whole run in each reading,
+a narrow window and the import line, and in light and dark the window, settings, the
+publish sheet, the editor and an empty run (default `macos/.build/ui-snapshots`, scale 2).
 
 ## Build scripts
 

@@ -28,6 +28,9 @@ enum SiteStyle {
     static let tertiary = dynamic(light: 0x696969, dark: 0x828282)
     static let rule = dynamic(light: 0xD4D0C8, dark: 0x2A2A2A)
     static let accent = dynamic(light: 0x0046FF, dark: 0x4D7FFF)
+    /// The width of the window's one column, as the site's `max-w-4xl`.
+    static let columnWidth: CGFloat = 900
+
     /// The curl tab's JSON colours: keys and strings.
     static let jsonKey = dynamic(light: 0x7C3AED, dark: 0xA78BFA)
     static let jsonString = dynamic(light: 0x047857, dark: 0x34D399)
@@ -101,12 +104,12 @@ private struct SiteButtonBody: View {
             .font(SiteStyle.mono(12.5))
             .tracking(0.25)
             .lineLimit(1)
-            .padding(.horizontal, 11)
+            .padding(.horizontal, kind == .quiet ? 0 : 11)
             .padding(.vertical, 5)
             .foregroundStyle(foreground)
             .background(
                 RoundedRectangle(cornerRadius: 3)
-                    .fill(configuration.isPressed || (isHovered && isEnabled) ? SiteStyle.code : Color.clear)
+                    .fill(kind != .quiet && (configuration.isPressed || (isHovered && isEnabled)) ? SiteStyle.code : Color.clear)
             )
             .overlay(RoundedRectangle(cornerRadius: 3).stroke(border, lineWidth: 1))
             .opacity(isEnabled ? 1 : 0.4)
@@ -197,32 +200,57 @@ struct SiteTab: View {
 }
 
 /// A number or word raised beside a title, as the site raises a year's count
-/// (`2019¹¹`). Empty text when there is no mark.
+/// (`2019¹¹`). Without a mark it is an empty raised run, so a title without
+/// one sits on the same line height as its neighbours.
 func siteSuperscript(_ mark: String?, color: Color = SiteStyle.tertiary) -> Text {
-    guard let mark, !mark.isEmpty else { return Text("") }
-    return Text("\u{2009}\(mark)")
+    let text = mark.map { $0.isEmpty ? "\u{200B}" : "\u{2009}\($0)" } ?? "\u{200B}"
+    return Text(text)
         .font(SiteStyle.mono(8.5))
         .baselineOffset(6)
         .foregroundColor(color)
 }
 
-/// A text field in the site's terms: DM Mono, no box, a rule beneath.
+/// A text field in the site's terms: DM Mono, no box, a rule beneath. The
+/// field itself has no title: the placeholder is drawn here in the faint grey,
+/// since the window's text colour would otherwise make it look typed.
 struct SiteFieldModifier: ViewModifier {
     var size: CGFloat = 12.5
+    var placeholder = ""
+    var isEmpty = false
 
     func body(content: Content) -> some View {
         content
             .textFieldStyle(.plain)
             .font(SiteStyle.mono(size))
             .foregroundStyle(SiteStyle.primary)
+            .overlay(alignment: .leading) {
+                if isEmpty && !placeholder.isEmpty {
+                    Text(placeholder)
+                        .font(SiteStyle.mono(size))
+                        .foregroundStyle(SiteStyle.tertiary)
+                        .lineLimit(1)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
             .padding(.vertical, 5)
             .overlay(alignment: .bottom) { SiteRule() }
     }
 }
 
 extension View {
-    func siteField(size: CGFloat = 12.5) -> some View {
-        modifier(SiteFieldModifier(size: size))
+    func siteField(size: CGFloat = 12.5, placeholder: String = "", isEmpty: Bool = false) -> some View {
+        modifier(SiteFieldModifier(size: size, placeholder: placeholder, isEmpty: isEmpty))
+    }
+
+    /// The site's one column: at most `SiteStyle.columnWidth` wide with 40
+    /// points at each side, centred in the window as aaajiao.md centres its
+    /// container. The header, the status line and the document share it, so
+    /// their edges line up at any window width.
+    func siteColumn() -> some View {
+        self.frame(maxWidth: SiteStyle.columnWidth, alignment: .leading)
+            .padding(.horizontal, 40)
+            .frame(maxWidth: .infinity)
     }
 
     /// The site's code block: the code tone inside a one-point rule.

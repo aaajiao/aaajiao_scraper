@@ -98,10 +98,10 @@ private struct DocumentHeader: View {
                     .accessibilityLabel(publishHelp)
             }
         }
-        .padding(.horizontal, 40)
         .padding(.top, 8)
         .padding(.bottom, 18)
         .overlay(alignment: .bottom) { SiteRule() }
+        .siteColumn()
     }
 
     private var subtitle: String {
@@ -184,10 +184,11 @@ private struct StatusLine: View {
                     .buttonStyle(SiteButtonStyle())
             }
         }
-        .padding(.horizontal, 40)
+        .padding(.horizontal, isError ? 12 : 0)
         .padding(.vertical, 11)
         .background(isError ? SiteStyle.code : Color.clear)
         .overlay(alignment: .bottom) { SiteRule() }
+        .siteColumn()
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 1).repeatForever(autoreverses: true)) { isDimmed = true }
@@ -254,9 +255,17 @@ private struct ImportLine: View {
             HStack(spacing: 10) {
                 HStack(spacing: 10) {
                     Text("$ import").foregroundStyle(SiteStyle.tertiary)
-                    TextField("https://eventstructure.com/…", text: $model.manualURL)
+                    TextField("", text: $model.manualURL)
                         .textFieldStyle(.plain)
                         .foregroundStyle(SiteStyle.primary)
+                        .overlay(alignment: .leading) {
+                            if model.manualURL.isEmpty {
+                                Text("https://eventstructure.com/…")
+                                    .foregroundStyle(SiteStyle.tertiary)
+                                    .allowsHitTesting(false)
+                                    .accessibilityHidden(true)
+                            }
+                        }
                         .focused($isFieldFocused)
                         .disabled(model.isImportingURL)
                         .onSubmit { if model.canSubmitManualURL { model.submitURL() } }
@@ -300,9 +309,9 @@ private struct ImportLine: View {
             .font(SiteStyle.text(13))
             .foregroundStyle(SiteStyle.secondary)
         }
-        .padding(.horizontal, 40)
         .padding(.vertical, 14)
         .overlay(alignment: .bottom) { SiteRule() }
+        .siteColumn()
         .onAppear { isFieldFocused = true }
     }
 
@@ -354,11 +363,9 @@ private struct RunDocument: View {
                         }
                     }
                 }
-                .frame(maxWidth: 900, alignment: .leading)
-                .padding(.horizontal, 40)
                 .padding(.top, 20)
                 .padding(.bottom, 56)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .siteColumn()
             }
             .onChange(of: model.selectedRecordID) { id in
                 defer {
@@ -412,15 +419,15 @@ private struct RunOverview: View {
                         ) { model.reviewFilter = filter }
                     }
                 }
+                .fixedSize()
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Show")
-                TextField("search", text: $model.searchText)
-                    .siteField()
-                    .focused(searchFocus)
-                    .frame(width: 190)
-                    .accessibilityLabel("Search titles and URLs")
                 Spacer(minLength: 12)
-                WorkspaceLine()
+                TextField("", text: $model.searchText)
+                    .siteField(placeholder: "search", isEmpty: model.searchText.isEmpty)
+                    .focused(searchFocus)
+                    .frame(minWidth: 120, maxWidth: 190)
+                    .accessibilityLabel("Search titles and URLs")
             }
 
             let groups = reviewContents(model.filteredCurrentRecords)
@@ -445,6 +452,7 @@ private struct RunOverview: View {
                     }
                 }
             }
+            WorkspaceLine()
             if model.hasBaselineWarning {
                 Text(baselineDetail(model.settings))
                     .font(SiteStyle.text(12.5))
@@ -469,10 +477,9 @@ private struct ContentsEntry: View {
 
     var body: some View {
         Button(action: action) {
-            (Text(record.displayTitle) + siteSuperscript(record.contentsMark))
+            (Text(record.displayTitle).underline(isSelected || isHovered, color: color) + siteSuperscript(record.contentsMark))
                 .font(SiteStyle.mono(12.8))
                 .foregroundStyle(color)
-                .underline(isSelected || isHovered, color: color)
                 .lineLimit(1)
         }
         .buttonStyle(.plain)
@@ -523,10 +530,9 @@ private struct RunLink: View {
 
     var body: some View {
         Button(action: action) {
-            (Text("\(batch.id)") + siteSuperscript("\(batch.total_records)"))
+            (Text("\(batch.id)").underline(isHovered && !isCurrent, color: SiteStyle.primary) + siteSuperscript("\(batch.total_records)"))
                 .font(SiteStyle.mono(12.8))
                 .foregroundStyle(isCurrent ? SiteStyle.accent : SiteStyle.primary)
-                .underline(isHovered && !isCurrent, color: SiteStyle.primary)
         }
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
@@ -802,11 +808,9 @@ private struct EntryActions: View {
                     .font(SiteStyle.mono(12.5))
                     .foregroundStyle(SiteStyle.accent)
             } else {
-                Button {
+                Button("accept") {
                     select()
                     model.acceptSelectedRecord()
-                } label: {
-                    Text("accept") + Text(isSelected ? " ⌘↩" : "").foregroundColor(SiteStyle.tertiary)
                 }
                 .buttonStyle(SiteTextButtonStyle(emphasis: true))
                 .disabled(!model.canAccept(record))
@@ -850,13 +854,15 @@ private struct EntryNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(SiteStyle.mono(12, medium: true))
+            Text(title)
+                .font(SiteStyle.mono(12, medium: true))
+                .frame(maxWidth: .infinity, alignment: .leading)
             Text(message)
                 .font(SiteStyle.text(13.5))
                 .lineSpacing(3)
-                .foregroundStyle(SiteStyle.secondary)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(maxWidth: 560, alignment: .leading)
         .padding(.vertical, 10)
@@ -942,10 +948,11 @@ private struct EntryImages: View {
         let links = uniqueLinks(shown.isEmpty ? record.links(in: .highResImages) : shown)
         if !links.isEmpty {
             VStack(alignment: .leading, spacing: 8) {
-                Text("图片  \(links.count)")
+                (Text("图片") + siteSuperscript("\(links.count)"))
                     .font(SiteStyle.mono(13.6))
-                    .tracking(0.5)
+                    .tracking(0.54)
                     .foregroundStyle(SiteStyle.tertiary)
+                    .accessibilityLabel("图片, \(links.count) image\(links.count == 1 ? "" : "s")")
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 10) {
                         ForEach(Array(links.enumerated()), id: \.offset) { index, link in
@@ -995,10 +1002,14 @@ private struct EntryChanges: View {
                         Text(field.documentLabel)
                             .font(SiteStyle.mono(12))
                             .foregroundStyle(SiteStyle.tertiary)
-                        if record.is_update {
-                            DiffLine(isAdded: false, text: oneSide(changes, dropping: .added), isEmpty: old.isEmpty)
+                        if field == .images || field == .highResImages {
+                            ListChanges(old: record.is_update ? old : "", new: new)
+                        } else {
+                            if record.is_update {
+                                DiffLine(isAdded: false, text: oneSide(changes, dropping: .added), isEmpty: old.isEmpty)
+                            }
+                            DiffLine(isAdded: true, text: oneSide(changes, dropping: .removed), isEmpty: new.isEmpty)
                         }
-                        DiffLine(isAdded: true, text: oneSide(changes, dropping: .removed), isEmpty: new.isEmpty)
                         if let note = record.pageCheckNote(for: field) {
                             PageCheckNoteView(note: note)
                         }
@@ -1027,10 +1038,55 @@ private struct EntryChanges: View {
     }
 }
 
+/// An image list's changes, one line per image: the images taken out, the
+/// images put in, and how many stay. A long URL is shortened in its middle,
+/// so each line is one image.
+private struct ListChanges: View {
+    let old: String
+    let new: String
+
+    var body: some View {
+        let oldLines = lines(old)
+        let newLines = lines(new)
+        let removed = oldLines.filter { !newLines.contains($0) }
+        let added = newLines.filter { !oldLines.contains($0) }
+        let kept = newLines.count - added.count
+        VStack(alignment: .leading, spacing: 4) {
+            ForEach(Array(removed.enumerated()), id: \.offset) { _, line in
+                DiffLine(isAdded: false, text: markedText([TextChange(kind: .removed, text: line)], color: SiteStyle.secondary), isEmpty: false, isSingleLine: true)
+                    .help(line)
+            }
+            ForEach(Array(added.enumerated()), id: \.offset) { _, line in
+                DiffLine(isAdded: true, text: markedText([TextChange(kind: .added, text: line)], color: SiteStyle.secondary), isEmpty: false, isSingleLine: true)
+                    .help(line)
+            }
+            if newLines.isEmpty && !oldLines.isEmpty && added.isEmpty {
+                DiffLine(isAdded: true, text: AttributedString(), isEmpty: true)
+            }
+            if removed.isEmpty && added.isEmpty {
+                Text("the same images in another order")
+                    .font(SiteStyle.mono(12))
+                    .foregroundStyle(SiteStyle.tertiary)
+            } else if kept > 0 {
+                Text("\(kept) unchanged")
+                    .font(SiteStyle.mono(12))
+                    .foregroundStyle(SiteStyle.tertiary)
+            }
+        }
+    }
+
+    private func lines(_ value: String) -> [String] {
+        value.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+    }
+}
+
 private struct DiffLine: View {
     let isAdded: Bool
     let text: AttributedString
     let isEmpty: Bool
+    var isSingleLine = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -1040,6 +1096,8 @@ private struct DiffLine: View {
             Group {
                 if isEmpty {
                     Text("(empty)").font(SiteStyle.mono(12)).foregroundStyle(SiteStyle.tertiary)
+                } else if isSingleLine {
+                    Text(text).font(SiteStyle.mono(12)).lineLimit(1).truncationMode(.middle).textSelection(.enabled)
                 } else {
                     Text(text).font(SiteStyle.text(14)).lineSpacing(3).textSelection(.enabled)
                 }
@@ -1252,7 +1310,8 @@ struct RecordEditorSheet: View {
                     .disabled(!model.canSaveRecordEdits)
                     .keyboardShortcut("s", modifiers: .command)
             }
-            .padding(20)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 18)
         }
         .frame(width: 640, height: 680)
         .background(SiteStyle.paper)
@@ -1272,7 +1331,7 @@ struct RecordEditorSheet: View {
     }
 
     private func editorLabel(for field: RecordField) -> String {
-        field == .images && !model.recordEditorImagesLinked ? "Images (shown on the website)" : field.label
+        field == .images && !model.recordEditorImagesLinked ? "图片 · shown on the site" : field.documentLabel
     }
 
     private var imageFieldHint: String {
@@ -1300,24 +1359,24 @@ struct ApplyReviewSheet: View {
             if let preview = model.currentApplyPreview {
                 Text("\(preview.accepted_count) work\(preview.accepted_count == 1 ? "" : "s") → \(repositoryName) · \(model.settings.baseline_branch ?? "main")")
                     .font(SiteStyle.mono(14))
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 7) {
-                        ForEach(acceptedRecords) { record in
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Text(record.is_update ? "~" : "+").foregroundStyle(SiteStyle.accent)
-                                Text(record.displayTitle).lineLimit(2)
-                                Text(detail(for: record)).foregroundStyle(SiteStyle.tertiary)
-                            }
-                        }
+                Group {
+                    if acceptedRecords.count > 7 {
+                        ScrollView { workList }.frame(height: 170)
+                    } else {
+                        workList
                     }
-                    .font(SiteStyle.mono(13))
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxHeight: 170)
                 .accessibilityLabel("Works in this publication")
-                Text("files  " + preview.target_files.map { URL(fileURLWithPath: $0).lastPathComponent }.joined(separator: " · "))
-                    .font(SiteStyle.mono(12))
-                    .foregroundStyle(SiteStyle.tertiary)
+                HStack(spacing: 8) {
+                    Text("files")
+                    ForEach(Array(fileNames(preview).enumerated()), id: \.offset) { index, name in
+                        if index > 0 { Text("·") }
+                        Text(name)
+                    }
+                }
+                .font(SiteStyle.mono(12))
+                .foregroundStyle(SiteStyle.tertiary)
+                .lineLimit(1)
                 Text("If the same work changed on GitHub, publishing stops so you can review it. aaajiao.md shows the change within a few minutes.")
                     .font(SiteStyle.text(13))
                     .lineSpacing(3)
@@ -1363,6 +1422,24 @@ struct ApplyReviewSheet: View {
         model.visibleCurrentRecords.filter { $0.status == "accepted" }
     }
 
+    private var workList: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            ForEach(acceptedRecords) { record in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(record.is_update ? "~" : "+").foregroundStyle(SiteStyle.accent)
+                    Text(record.displayTitle).lineLimit(2)
+                    Text(detail(for: record)).foregroundStyle(SiteStyle.tertiary)
+                }
+            }
+        }
+        .font(SiteStyle.mono(13))
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func fileNames(_ preview: ApplyPreview) -> [String] {
+        preview.target_files.map { URL(fileURLWithPath: $0).lastPathComponent }
+    }
+
     private func detail(for record: ProposedRecord) -> String {
         guard record.is_update else { return "new" }
         let count = record.changedFields.count
@@ -1395,8 +1472,8 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     heading("openai")
                     row("key") {
-                        SecureField("sk-…", text: $model.settingsDraftOpenAIKey)
-                            .siteField(size: 13)
+                        SecureField("", text: $model.settingsDraftOpenAIKey)
+                            .siteField(size: 13, placeholder: "sk-…", isEmpty: model.settingsDraftOpenAIKey.isEmpty)
                             .accessibilityLabel("API key")
                     }
                     row("model") {
@@ -1407,12 +1484,11 @@ struct SettingsView: View {
                                 }
                             }
                         }
-                        .padding(.leading, -10)
                     }
                     if model.settingsDraftOpenAIModelPreset == .custom {
                         row("name") {
-                            TextField("model name", text: $model.settingsDraftCustomOpenAIModel)
-                                .siteField(size: 13)
+                            TextField("", text: $model.settingsDraftCustomOpenAIModel)
+                                .siteField(size: 13, placeholder: "model name", isEmpty: model.settingsDraftCustomOpenAIModel.isEmpty)
                                 .accessibilityLabel("Custom model")
                         }
                     }
@@ -1438,7 +1514,7 @@ struct SettingsView: View {
                         if model.isSettingsDirty {
                             Text("Unsaved changes. Check tests the key shown above; save uses it for future imports.")
                         }
-                        Text("The key is kept in the macOS Keychain. The model is saved on this Mac.")
+                        Text("The key is kept in the Keychain, the model on this Mac.")
                     }
                     .font(SiteStyle.text(12.5))
                     .foregroundStyle(SiteStyle.secondary)
@@ -1491,9 +1567,10 @@ struct SettingsView: View {
                     .font(SiteStyle.text(12.5))
                     .foregroundStyle(SiteStyle.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding([.horizontal, .top], 20)
+                    .padding(.horizontal, 28)
+                    .padding(.top, 18)
             }
-            HStack(spacing: 10) {
+            HStack(spacing: 14) {
                 Button("remove key") { model.clearSavedKey() }
                     .buttonStyle(SiteTextButtonStyle())
                     .disabled(!model.hasSavedOpenAIKey && model.trimmedDraftOpenAIKey.isEmpty)
@@ -1508,7 +1585,8 @@ struct SettingsView: View {
                 .disabled(!model.canSaveSettings)
                 .keyboardShortcut(.defaultAction)
             }
-            .padding(20)
+            .padding(.horizontal, 28)
+            .padding(.vertical, 18)
             .disabled(model.isBusy || model.isShowingRecordEditor)
         }
         .frame(width: 560, height: 560)

@@ -45,12 +45,14 @@ private struct Snapshotter {
         }
     }
 
-    func render<V: View>(_ name: String, width: CGFloat, height: CGFloat, dark: Bool = false, wait: TimeInterval = 2.5, @ViewBuilder _ content: () -> V) {
+    /// Draws `content` at `width` × `height` points. With `fit`, the canvas
+    /// takes the view's own size instead, as a sheet has.
+    func render<V: View>(_ name: String, width: CGFloat, height: CGFloat, dark: Bool = false, fit: Bool = false, wait: TimeInterval = 2.5, @ViewBuilder _ content: () -> V) {
         let appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         let root = content().environment(\.colorScheme, dark ? .dark : .light)
         let hosting = NSHostingView(rootView: root)
         hosting.appearance = appearance
-        let frame = NSRect(x: 0, y: 0, width: width, height: height)
+        var frame = NSRect(x: 0, y: 0, width: width, height: height)
         let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.appearance = appearance
@@ -58,10 +60,19 @@ private struct Snapshotter {
         hosting.frame = frame
         settle(wait)
         hosting.layoutSubtreeIfNeeded()
+        if fit {
+            let size = hosting.fittingSize
+            if size.width > 0 && size.height > 0 {
+                frame = NSRect(origin: .zero, size: size)
+                window.setContentSize(size)
+                hosting.frame = frame
+                hosting.layoutSubtreeIfNeeded()
+            }
+        }
         settle(0.3)
 
-        let pixelsWide = Int(width * scale)
-        let pixelsHigh = Int(height * scale)
+        let pixelsWide = Int(frame.width * scale)
+        let pixelsHigh = Int(frame.height * scale)
         guard let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: pixelsWide, pixelsHigh: pixelsHigh,
             bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
@@ -152,7 +163,7 @@ struct ImporterSnapshots {
         shot.render("run-full", width: window.width, height: 5200, wait: 4) {
             ContentView().environmentObject(model)
         }
-        shot.render("diff-full", width: window.width, height: 3000) {
+        shot.render("diff-full", width: window.width, height: 3600) {
             ContentView(mode: .diff).environmentObject(model)
         }
         shot.render("json-full", width: window.width, height: 4200) {
@@ -164,19 +175,23 @@ struct ImporterSnapshots {
 
         model.requestImportSheet()
         shot.settle(0.5)
-        shot.render("import", width: window.width, height: 420) {
+        shot.render("import", width: window.width, height: window.height) {
             ContentView().environmentObject(model)
         }
         model.cancelImportSheet()
 
-        shot.render("settings", width: 560, height: 560) {
-            SettingsView().environmentObject(model)
+        for dark in [false, true] {
+            shot.render("settings-\(dark ? "dark" : "light")", width: 560, height: 560, dark: dark, fit: true) {
+                SettingsView().environmentObject(model)
+            }
         }
 
         model.requestApply()
         shot.settle(5) { model.isShowingApplyConfirmation }
-        shot.render("publish", width: 620, height: 520) {
-            ApplyReviewSheet().environmentObject(model)
+        for dark in [false, true] {
+            shot.render("publish-\(dark ? "dark" : "light")", width: 540, height: 400, dark: dark, fit: true) {
+                ApplyReviewSheet().environmentObject(model)
+            }
         }
         model.isShowingApplyConfirmation = false
         model.currentApplyPreview = nil
@@ -186,8 +201,10 @@ struct ImporterSnapshots {
             model.selectRecord(record)
             model.beginEditingSelectedRecord()
             shot.settle(0.5)
-            shot.render("editor", width: 680, height: 760) {
-                RecordEditorSheet().environmentObject(model)
+            for dark in [false, true] {
+                shot.render("editor-\(dark ? "dark" : "light")", width: 640, height: 680, dark: dark, fit: true) {
+                    RecordEditorSheet().environmentObject(model)
+                }
             }
             model.cancelRecordEditing()
         }
@@ -199,8 +216,10 @@ struct ImporterSnapshots {
         model.availableBatches = []
         model.refreshFromUI()
         shot.settle(5) { !model.isBusy }
-        shot.render("empty", width: window.width, height: window.height) {
-            ContentView().environmentObject(model)
+        for dark in [false, true] {
+            shot.render("empty-\(dark ? "dark" : "light")", width: window.width, height: window.height, dark: dark) {
+                ContentView().environmentObject(model)
+            }
         }
         exit(0)
     }
