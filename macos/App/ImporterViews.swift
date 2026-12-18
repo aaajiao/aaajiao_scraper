@@ -69,16 +69,19 @@ private struct DocumentHeader: View {
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 2) {
                         ForEach(ReviewDocumentMode.allCases) { item in
-                            SiteTab(title: item.title, isActive: hasResults && mode == item, help: item.help) { mode = item }
+                            SiteTab(
+                                title: item.title,
+                                isActive: hasResults && mode == item,
+                                help: hasResults ? item.help : Self.noResultsHelp
+                            ) { mode = item }
                         }
                     }
                     // The tabs change how each result of the run is shown. A run
                     // without results has nothing for them to change, so they
                     // stay faint, none of them chosen, until a check or an
-                    // import brings works in. The reason is given outside
-                    // `.disabled`, where it still shows.
+                    // import brings works in; each says why on hover. (An outer
+                    // `.help` on this row would replace the tabs' own, even "".)
                     .disabled(!hasResults)
-                    .help(hasResults ? "" : Self.noResultsHelp)
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Views")
                 }

@@ -195,7 +195,7 @@ struct SiteTab: View {
                 .padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 2).fill(isActive ? SiteStyle.code : Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(isActive ? SiteStyle.rule : Color.clear, lineWidth: 1))
-                .opacity(isEnabled ? 1 : 0.45)
+                .opacity(isEnabled ? 1 : 0.6)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
