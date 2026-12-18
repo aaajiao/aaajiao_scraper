@@ -181,6 +181,7 @@ struct SiteTab: View {
     let isActive: Bool
     var help: String? = nil
     let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
     @State private var isHovered = false
 
     var body: some View {
@@ -189,11 +190,12 @@ struct SiteTab: View {
                 .font(SiteStyle.mono(12.8))
                 .tracking(0.25)
                 .lineLimit(1)
-                .foregroundStyle(isActive || isHovered ? SiteStyle.primary : SiteStyle.tertiary)
+                .foregroundStyle(isActive || (isHovered && isEnabled) ? SiteStyle.primary : SiteStyle.tertiary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 2).fill(isActive ? SiteStyle.code : Color.clear))
                 .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(isActive ? SiteStyle.rule : Color.clear, lineWidth: 1))
+                .opacity(isEnabled ? 1 : 0.6)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

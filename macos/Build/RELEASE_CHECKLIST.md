@@ -149,7 +149,8 @@ in-memory fixtures and never publishes to a real repository.
   bar entry available. The hidden title bar's window buttons do not cover the header,
   and the document scrolls without clipping the header or the status line.
 - Check Empty Queue, No Site Updates, and All Accepted preview scenarios; search with no
-  matches must differ from a genuinely empty queue.
+  matches must differ from a genuinely empty queue. With no results in the run, the
+  `.md` / `diff` / `json` tabs are faint, none of them chosen, and cannot be clicked.
 - Accepting the last pending artwork exposes the publication step; Review Next reveals
   pending artworks even when a search or status filter had hidden them.
 - Publication lists included artworks and returns a count-based confirmation; partial

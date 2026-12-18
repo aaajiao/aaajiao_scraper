@@ -69,9 +69,19 @@ private struct DocumentHeader: View {
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 2) {
                         ForEach(ReviewDocumentMode.allCases) { item in
-                            SiteTab(title: item.title, isActive: mode == item, help: item.help) { mode = item }
+                            SiteTab(
+                                title: item.title,
+                                isActive: hasResults && mode == item,
+                                help: hasResults ? item.help : Self.noResultsHelp
+                            ) { mode = item }
                         }
                     }
+                    // The tabs change how each result of the run is shown. A run
+                    // without results has nothing for them to change, so they
+                    // stay faint, none of them chosen, until a check or an
+                    // import brings works in; each says why on hover. (An outer
+                    // `.help` on this row would replace the tabs' own, even "".)
+                    .disabled(!hasResults)
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel("Views")
                 }
@@ -103,6 +113,10 @@ private struct DocumentHeader: View {
         .overlay(alignment: .bottom) { SiteRule() }
         .siteColumn()
     }
+
+    static let noResultsHelp = "This run has no works to review. The views show each result once a check or an import finds works."
+
+    private var hasResults: Bool { !model.visibleCurrentRecords.isEmpty }
 
     private var subtitle: String {
         var parts = ["导入审阅 / Importer"]

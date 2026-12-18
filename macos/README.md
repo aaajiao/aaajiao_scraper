@@ -175,7 +175,9 @@ confirmation dialogs and menus stay native macOS.
 
 The header is the site's: the `aaajiao` wordmark with three tabs, `.md`, `diff` and
 `json`, three readings of the same results, as the site has `.md`, `curl`, `bin` and
-`skill`. Beneath it: the run's number and kind. At the right: **check site** (import new
+`skill`. They change how each result of the run is shown, so while the run has no
+results (after publishing, or a check that found nothing) they are faint, none of them
+chosen, and cannot be clicked. Beneath it: the run's number and kind. At the right: **check site** (import new
 and changed works from the website), **import url** (one page) and **publish N →**, which
 uploads the accepted works to GitHub.
 
